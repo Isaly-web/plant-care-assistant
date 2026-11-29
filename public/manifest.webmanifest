@@ -5,6 +5,7 @@
   "theme_color": "#2f6b4f",
   "background_color": "#f6f4ee",
   "display": "standalone",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "icons": [
