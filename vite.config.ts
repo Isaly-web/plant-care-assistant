@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 // TanStack Start (same framework/pattern as Hönskoll, Studieplan, Quick Job Fit
-// and Snap & Savor) — assembled from the official packages directly rather than
+// and Isaly Food) — assembled from the official packages directly rather than
 // the sibling apps' @lovable.dev/vite-tanstack-config wrapper, since that wrapper
 // mainly adds Lovable-sandbox-preview plumbing (HMR bridge, asset proxy, dev
 // telemetry) this repo — managed via GitHub/Claude Code, not Lovable — never runs

@@ -1,5 +1,5 @@
 // Client-side validation + resizing for photos before they're uploaded for
-// AI plant identification. Mirrors Snap & Savor's (calorie_tracker)
+// AI plant identification. Mirrors Isaly Food's (calorie_tracker)
 // src/lib/image-processing.ts pattern.
 
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // raw upload cap, before compression
