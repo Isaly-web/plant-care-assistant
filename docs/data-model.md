@@ -71,7 +71,7 @@ växt/uppgift, och status (`pending` → `sent` → `read`). Skrivs redan idag a
 
 AI-växtidentifiering (foto → art). Se [`supabase/migrations/20260821170000_plant_identification.sql`](../supabase/migrations/20260821170000_plant_identification.sql)
 och [`supabase/functions/identify-plant`](../supabase/functions/identify-plant) — mönstret är
-kopierat rakt av från Snap & Savors (`calorie_tracker`) `analyze-meal`-funktion.
+kopierat rakt av från Isaly Foods (`calorie_tracker`) `analyze-meal`-funktion.
 
 `plant_identifications` har en rad per foto användaren skickar in. Vad AI:n observerade
 (`ai_scientific_name`, `ai_common_name`, `ai_confidence`, `ai_alternatives`, `ai_observations`,

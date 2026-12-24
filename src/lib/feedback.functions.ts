@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/lib/supabase/server-auth";
 
 // Same architecture as the other Isaly apps (Hönskoll, Studieplan, Quick Job
-// Fit, Snap & Savor): a TanStack Start server function authenticates the
+// Fit, Isaly Food): a TanStack Start server function authenticates the
 // caller, then forwards to the central Isaly Feedback Hub (isaly-platform,
 // https://feedback.isaly.se). No local feedback table — everything is stored
 // in the hub. FEEDBACK_HUB_API_KEY is a server-only env var (Vercel project

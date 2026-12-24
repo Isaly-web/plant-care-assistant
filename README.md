@@ -15,7 +15,7 @@ Byggd på svenska, för svenska trädgårdar, balkonger och fönsterbrädor.
 - **Supabase** (delat Isaly-projekt `isaly-apps-prod`) — egen `plant_care`-databasschema, RLS på allt användardata, Supabase Auth, Supabase Storage för foton
 
 Samma arkitektur som övriga Isaly-appar (Hönskoll/Coop Chronicle, Studieplan, Quick Job Fit,
-Snap & Savor) — se "Arkitekturmigration" nedan för vad det innebar och varför.
+Isaly Food) — se "Arkitekturmigration" nedan för vad det innebar och varför.
 
 ## Arkitektur
 
@@ -67,7 +67,7 @@ byggstenar direkt (`@tanstack/react-start/plugin/vite`, `nitro/vite` med `preset
 `@tailwindcss/vite`, `vite-tsconfig-paths`, `@vitejs/plugin-react`) — samma ramverk och mönster,
 utan beroende på Lovables sandboxspecifika lager.
 
-Referensapp för mönstret: **Snap & Savor** (`calorie_tracker`), som redan har server-side
+Referensapp för mönstret: **Isaly Food** (`calorie_tracker`), som redan har server-side
 AI-anrop (bildanalys via en Supabase Edge Function), Supabase Storage-uppladdning, samma
 auth-mönster (`requireSupabaseAuth`/`attachSupabaseAuth`) och samma Feedback Hub-integration
 via `createServerFn`.
@@ -91,7 +91,7 @@ Appen har en flytande feedback-knapp (`src/components/layout/FeedbackButton.tsx`
 monterad i `AppLayout`) där inloggade användare kan skicka bugg/förslag/annat, plus
 en "Min feedback"-vy (`/feedback`, `/feedback/:id`, länkad från Inställningar) som
 visar status och svar. Samma mönster och samma serverkod-stil som Hönskoll, Studieplan,
-Quick Job Fit och Snap & Savor: klienten anropar en **TanStack Start server function**
+Quick Job Fit och Isaly Food: klienten anropar en **TanStack Start server function**
 (`src/lib/feedback.functions.ts`), som autentiserar användaren via `requireSupabaseAuth`
 och vidarebefordrar till den centrala **Isaly Feedback Hub** (`isaly-platform`,
 `https://feedback.isaly.se`, `POST /api/public/feedback` + `GET /api/public/feedback/mine[/:id]`).
@@ -108,7 +108,7 @@ vercel env add FEEDBACK_HUB_API_KEY production
 
 Nyckeln är knuten till en rad i `apps`-tabellen i `isaly-platform-prod`-Supabase-projektet
 (namn + `api_key`, en rad per app, samma tabell som Hönskoll/Studieplan/Quick Job Fit/
-Snap & Savor använder). `FEEDBACK_HUB_URL` behöver normalt inte sättas — koden defaultar till
+Isaly Food använder). `FEEDBACK_HUB_URL` behöver normalt inte sättas — koden defaultar till
 `https://feedback.isaly.se`.
 
 > Tidigare version av den här integrationen körde via en Supabase Edge Function
@@ -145,7 +145,7 @@ ofullständig service worker till fel mapp när det testades. `public/sw.js` och
 Den första riktiga AI-funktionen: användaren tar/väljer ett foto av en växt, servern anropar en
 vision-AI-modell, och användaren bekräftar (eller korrigerar) resultatet innan en växt sparas.
 Byggd exakt enligt mönstret som skisserades ovan — en **Supabase Edge Function**, i stil med
-Snap & Savors `analyze-meal`, inte en TanStack Start server function, eftersom bildnedladdning +
+Isaly Foods `analyze-meal`, inte en TanStack Start server function, eftersom bildnedladdning +
 AI-anrop redan är etablerat som Edge Function-mönster i systerapparna:
 
 ```
