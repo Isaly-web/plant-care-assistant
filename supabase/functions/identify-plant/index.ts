@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { publishableKey } from "./publishableKey.ts";
 import {
   getPlantIdentificationProvider,
   ProviderError,
@@ -59,15 +60,19 @@ Deno.serve(async (req: Request) => {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const apiKey = publishableKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"));
   const provider = getPlantIdentificationProvider();
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "Missing Authorization header" }, 401);
+  if (!apiKey) {
+    console.error(`[identify-plant:${requestId}] SUPABASE_PUBLISHABLE_KEYS has no publishable key`);
+    return json({ error: "Ett oväntat fel uppstod. Försök igen." }, 500);
+  }
 
   // Runs with the caller's own JWT — never the service role — so every read
   // and write below is already scoped by RLS to the caller's own rows.
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  const supabase = createClient(supabaseUrl, apiKey, {
     global: { headers: { Authorization: authHeader } },
     db: { schema: "plant_care" },
     auth: { persistSession: false },
