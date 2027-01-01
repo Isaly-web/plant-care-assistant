@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { HelpHint } from "@/components/help/HelpHint";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { IdentifyCapture } from "@/components/plants/IdentifyCapture";
 import { IdentificationResult } from "@/components/plants/IdentificationResult";
@@ -78,6 +79,7 @@ function IdentifyPlantPage() {
       <PageHeader
         title="Identifiera växt"
         subtitle="Ta eller välj ett foto, så försöker vi känna igen arten."
+        action={<HelpHint categoryId="ai" sectionId="identifiera-vaxt" />}
       />
 
       {!outcome ? (

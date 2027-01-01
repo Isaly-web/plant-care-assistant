@@ -1,0 +1,18 @@
+# Isaly App Foundation: public pages are indexed; signed-in pages, auth and API routes are not.
+User-agent: *
+Allow: /
+Disallow: /idag
+Disallow: /vaxter
+Disallow: /skord
+Disallow: /kalender
+Disallow: /installningar
+Disallow: /feedback
+Disallow: /ai-anvandning
+Disallow: /auth
+Disallow: /logga-in
+Disallow: /reset-password
+Disallow: /offline.html
+Disallow: /api/
+Disallow: /_serverFn/
+
+Sitemap: https://plant-care-assistant-ivory.vercel.app/sitemap.xml

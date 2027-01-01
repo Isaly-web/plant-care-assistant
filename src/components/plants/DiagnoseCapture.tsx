@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Loader2 } from "lucide-react";
+import { AiQuotaNote } from "@/components/ai/AiQuotaNote";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/input";
@@ -88,8 +89,13 @@ export function DiagnoseCapture({
         />
       </Card>
 
+      <AiQuotaNote feature="plant_diagnosis" />
+
       {error && (
-        <Card className="border-[var(--color-urgent)]/40 p-4 text-sm text-[var(--color-urgent)]">
+        <Card
+          role="alert"
+          className="border-[var(--color-urgent)]/40 p-4 text-sm text-[var(--color-urgent)]"
+        >
           {error}
         </Card>
       )}

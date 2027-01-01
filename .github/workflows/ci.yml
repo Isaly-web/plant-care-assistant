@@ -54,3 +54,32 @@ jobs:
       # start-up fails here instead of in production.
       - name: Server smoke test
         run: node scripts/smoke-server.mjs
+
+  database:
+    name: Database checks (local PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The script refuses anything but a local server; this is the throw-away service container.
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      # Replays every migration into a throw-away database. AI allowance: concurrent reservations
+      # never exceed it, failed and expired calls and earlier months do not count, the ledger is
+      # server-only, deleting a user's data removes their rows, and the rollback works.
+      - name: AI usage checks
+        run: scripts/db/verify-ai-usage.sh

@@ -6,7 +6,19 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const PAGES = ["/auth", "/logga-in", "/reset-password", "/privacy", "/terms"];
+const PAGES = [
+  "/",
+  "/auth",
+  "/logga-in",
+  "/reset-password",
+  "/privacy",
+  "/terms",
+  "/hjalp",
+  "/hjalp/installera/installera-appen",
+  "/sitemap.xml",
+  "/sw.js",
+  "/offline.html",
+];
 const entry = resolve(".vercel/output/functions/__server.func/index.mjs");
 
 const { default: server } = await import(pathToFileURL(entry).href);

@@ -89,7 +89,7 @@ export interface PlantIdentificationCandidate {
   confidence: number;
 }
 
-/** The structured result returned by the identify-plant edge function for a
+/** The structured result returned by the identify-plant AI route for a
  * single photo — the AI's observation, before any user confirmation. */
 export interface PlantIdentificationResult {
   identification: PlantIdentificationCandidate;
@@ -130,7 +130,7 @@ export interface PlantDiagnosisCandidate {
   recommendedActions: string[];
 }
 
-/** The structured result returned by the diagnose-plant edge function for a
+/** The structured result returned by the diagnose-plant AI route for a
  * single photo — the AI's observation, before the user acknowledges it. */
 export interface PlantDiagnosisResult {
   diagnosis: PlantDiagnosisCandidate;

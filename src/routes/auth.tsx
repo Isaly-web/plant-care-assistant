@@ -19,15 +19,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { APP_NAME, SUPPORT_MAILTO } from "@/lib/app-config";
+import { APP_NAME, SIGNED_IN_HOME, SUPPORT_MAILTO } from "@/lib/app-config";
 import { authText, safeRedirectPath } from "@/lib/auth-text";
+import { trackEvent } from "@/lib/track-event";
 
 type Mode = "signin" | "signup" | "forgot";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
-    typeof search.redirect === "string" ? { redirect: search.redirect } : {},
+  // mode=signup (the start page's button) opens the "Skapa konto" tab.
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; mode?: "signup" } => ({
+    ...(typeof search.redirect === "string" ? { redirect: search.redirect } : {}),
+    ...(search.mode === "signup" ? { mode: "signup" as const } : {}),
+  }),
   head: () => ({
     meta: [{ title: `Logga in – ${APP_NAME}` }, { name: "robots", content: "noindex" }],
   }),
@@ -41,9 +45,9 @@ function AuthPage() {
   // useSearch({ from }) rather than Route.useSearch(): referring to Route inside the component made
   // the server bundle split its runtime helper into a chunk with a circular import, and every
   // request failed with "__exportAll is not a function" (scripts/smoke-server.mjs guards this).
-  const { redirect } = useSearch({ from: "/auth" });
+  const { redirect, mode: initialMode } = useSearch({ from: "/auth" });
   const target = safeRedirectPath(redirect);
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(initialMode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -99,6 +103,7 @@ function AuthPage() {
     if (eErr || pErr) return;
     if (!ageOk) return void toast.error("Bekräfta att du är minst 13 år för att skapa konto.");
     setLoading(true);
+    trackEvent("signup_started", { method: "email" });
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -114,6 +119,7 @@ function AuthPage() {
       toast.info(authText("auth.signup.existing"));
       return;
     }
+    trackEvent("signup_completed", { method: "email" });
     // With e-mail confirmation on there is no session yet: show "check your e-mail" and stay here.
     if (data.session) return void navigate({ to: target, replace: true });
     setSignupSent(true);
@@ -142,9 +148,14 @@ function AuthPage() {
     // Google sign-in creates an account for someone new, so the age is confirmed first.
     if (!ageOk) return void toast.error("Bekräfta att du är minst 13 år för att fortsätta.");
     setLoading(true);
+    // Completion is tracked when the redirect has come back (the listener in __root.tsx).
+    if (mode === "signup") trackEvent("signup_started", { method: "google" });
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}${target}` },
+      // "/" for the entry page: it is on Supabase's redirect allowlist and sends the user on.
+      options: {
+        redirectTo: `${window.location.origin}${target === SIGNED_IN_HOME ? "/" : target}`,
+      },
     });
     // On success the browser has already left for Google.
     if (error) {

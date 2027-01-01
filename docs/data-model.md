@@ -70,8 +70,7 @@ växt/uppgift, och status (`pending` → `sent` → `read`). Skrivs redan idag a
 ### `plant_identifications` och `ai_identification_log`
 
 AI-växtidentifiering (foto → art). Se [`supabase/migrations/20260821170000_plant_identification.sql`](../supabase/migrations/20260821170000_plant_identification.sql)
-och [`supabase/functions/identify-plant`](../supabase/functions/identify-plant) — mönstret är
-kopierat rakt av från Isaly Foods (`calorie_tracker`) `analyze-meal`-funktion.
+och [`src/server/ai/identify-plant`](../src/server/ai/identify-plant).
 
 `plant_identifications` har en rad per foto användaren skickar in. Vad AI:n observerade
 (`ai_scientific_name`, `ai_common_name`, `ai_confidence`, `ai_alternatives`, `ai_observations`,
@@ -80,9 +79,8 @@ bekräftade (`confirmed_scientific_name`, `confirmed_common_name`, `confirmed_at
 skrivs aldrig över av bekräftelsen, så en felaktig gissning syns kvar för felsökning även efter att
 användaren rättat den. `plant_id` sätts när användaren bekräftar och en `plants`-rad skapas.
 
-`ai_identification_log` är en append-only logg (kostnad/felsökning): provider, modell,
-tokenanvändning, bearbetningstid, status, felkod — skriven av edge-funktionen på varje försök,
-lyckat eller inte. Ingen bild eller API-nyckel loggas.
+`ai_identification_log` är den äldre loggen från tiden med edge-funktioner. Nya anrop skrivs i
+`ai_usage` (se nedan).
 
 På `plants` finns fyra tillkommande fält: `identification_source` (`manual` \| `ai`),
 `plant_identification_id` (pekare till ursprunglig identifiering), `identification_confidence` och
@@ -101,7 +99,7 @@ den publika `plant-care-photos`-bucketen som växtens `photo_url`, via samma
 AI-diagnos av sjukdomar, skadedjur och näringsbrist hos en redan sparad växt (foto + valfri
 symptombeskrivning → bedömning). Se
 [`supabase/migrations/20260824120000_plant_diagnosis.sql`](../supabase/migrations/20260824120000_plant_diagnosis.sql)
-och [`supabase/functions/diagnose-plant`](../supabase/functions/diagnose-plant). Samma mönster som
+och [`src/server/ai/diagnose-plant`](../src/server/ai/diagnose-plant). Samma mönster som
 `plant_identifications`/`ai_identification_log` ovan (privat Storage-bucket, Gemini vision,
 append-only kostnadslogg) men en helt separat tabell/funktion/bucket — se README.md
 ("Sjukdomsdiagnos") för varför den är medvetet frikopplad från identifieringen.
@@ -121,13 +119,20 @@ stängde utan att spara, eller tog en ny bild).
 (växten ser frisk ut) eller `unknown` (bilden räckte inte för en bedömning). `ai_severity` är
 `low`/`medium`/`high`, eller `null` när `ai_issue_type` är `healthy`/`unknown`.
 
-`ai_diagnosis_log` är append-only, precis som `ai_identification_log` — skriven av edge-funktionen
-på varje försök, lyckat eller inte. Ingen bild eller API-nyckel loggas.
+`ai_diagnosis_log` är på samma sätt den äldre loggen, ersatt av `ai_usage`.
 
 Fotot laddas upp till en egen **privat** Storage-bucket (`plant-diagnosis-photos`,
 `{user_id}/{diagnosis_id}/photo.jpg`) — till skillnad från identifieringsfotot återanvänds detta
 aldrig som en publik bild någon annanstans; en diagnos skapar eller ändrar inget annat än sin egen
 rad.
+
+### `ai_usage`
+
+En rad per AI-anrop: användare, funktion, plan, modell, antal tokens, tid, status och felkod. Aldrig
+prompt, svar eller bild. Tabellen är stängd för klienten. Servern reserverar en plats med
+`reserve_ai_call` innan något skickas, och användaren läser bara sina egna summor med
+`get_my_ai_usage`. Se
+[`supabase/migrations/20270101190000_ai_usage_ledger.sql`](../supabase/migrations/20270101190000_ai_usage_ledger.sql).
 
 ## RLS-principer
 

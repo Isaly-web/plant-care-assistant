@@ -68,7 +68,7 @@ byggstenar direkt (`@tanstack/react-start/plugin/vite`, `nitro/vite` med `preset
 utan beroende på Lovables sandboxspecifika lager.
 
 Referensapp för mönstret: **Isaly Food** (`calorie_tracker`), som redan har server-side
-AI-anrop (bildanalys via en Supabase Edge Function), Supabase Storage-uppladdning, samma
+AI-anrop (bildanalys), Supabase Storage-uppladdning, samma
 auth-mönster (`requireSupabaseAuth`/`attachSupabaseAuth`) och samma Feedback Hub-integration
 via `createServerFn`.
 
@@ -133,32 +133,48 @@ Se [`docs/data-model.md`](docs/data-model.md) för hela datamodellen. Kort samma
 
 ## PWA
 
-Installerbar (manifest + ikoner), med en handskriven service worker (`public/sw.js`) istället
-för `vite-plugin-pwa`s genererade en — se kommentaren i den filen: `vite-plugin-pwa` känner inte
-till TanStack Starts multi-miljö-bygge (klient/SSR/server i samma `vite build`) och skrev en
-ofullständig service worker till fel mapp när det testades. `public/sw.js` och
-`public/manifest.webmanifest` kopieras istället oförändrade rakt igenom (samma sätt som
-`public/icons/*` redan gjorde) — verifierat i byggd `.vercel/output/static`.
+Installerbar (`public/site.webmanifest`, ikoner i `public/`), med en handskriven service worker som
+serveras av routen `src/routes/sw[.]js.ts` (källan är `src/lib/service-worker.ts`). Den cachar bara
+offline-sidan, ikonerna och manifestet, aldrig sidor, API-svar eller persondata. Utan nät visas
+`/offline.html`. En ny version väntar tills användaren trycker på Uppdatera
+(`src/lib/pwa-update.ts`). Manifestets `id` och routen `/sw.js` får inte ändras.
 
-## AI-växtidentifiering
+## Publika sidor och hjälp
 
-Den första riktiga AI-funktionen: användaren tar/väljer ett foto av en växt, servern anropar en
-vision-AI-modell, och användaren bekräftar (eller korrigerar) resultatet innan en växt sparas.
-Byggd exakt enligt mönstret som skisserades ovan — en **Supabase Edge Function**, i stil med
-Isaly Foods `analyze-meal`, inte en TanStack Start server function, eftersom bildnedladdning +
-AI-anrop redan är etablerat som Edge Function-mönster i systerapparna:
+`/` (startsidan), `/hjalp` med en sida per avsnitt, `/privacy` och `/terms` är publika,
+serverrenderade och finns i `/sitemap.xml`. Allt annat får `noindex` (`src/lib/seo.ts`). Inloggade
+börjar på `/idag`. Hjälptexterna ligger i `src/lib/help/content.ts`. Uppdatera dem i samma PR som
+ändrar en funktion.
+
+## Användningsstatistik
+
+`src/lib/track-event.ts` skickar några få händelser utan persondata via `/api/public/track` till
+Isaly Analytics Hub. Utan `ANALYTICS_HUB_URL` och `ANALYTICS_HUB_API_KEY` skickas inget.
+
+## AI-anropen
+
+Båda AI-funktionerna körs i appens egen serverkod på Vercel, inte i Supabase Edge Functions:
 
 ```
-Plant Care UI → privat Storage-bucket (plant-identification-photos)
-             → supabase/functions/identify-plant (Edge Function, Deno)
-             → Gemini Vision → Zod-validerat strukturerat resultat
-             → plant_identifications (AI:ns observation)
-             → användaren bekräftar/korrigerar → plants (server function-fritt, RLS-skyddat)
+Webbläsaren → privat Storage-bucket
+            → /api/ai/identify-plant eller /api/ai/diagnose-plant (src/routes/api/ai/)
+            → src/server/ai/: månadsgräns → Gemini → validerat svar → raden uppdateras
 ```
 
-- **`src/services/plantIdentificationService.ts`** är Plant Cares provider-oberoende
-  domänfunktion (`identifyPlant(userId, file)`); AI-leverantören (Gemini) lever bara i
-  `supabase/functions/identify-plant/providers/`.
+- **Gränser:** `src/lib/ai-plan.ts` är enda platsen för antalet per användare, funktion och
+  kalendermånad. Hjälpen och sidan AI-användning läser samma värde.
+- **Räkningen** görs i databasen innan något skickas (`reserve_ai_call`), så att samtidiga anrop inte
+  kan gå över gränsen. Misslyckade försök räknas inte. Går gränsen inte att läsa skickas inget.
+- **Tak för hela appen:** `AI_GLOBAL_MONTHLY_CALL_LIMIT`, annars standardvärdet i `ai-plan.ts`.
+- **Modell:** `GEMINI_MODEL_PLANT_IDENTIFICATION` eller `GEMINI_MODEL_PLANT_DIAGNOSIS`, sedan
+  `GEMINI_MODEL`, sedan standardmodellen i `src/server/ai/shared/ai-models.ts`.
+- **Nycklar** är servervariabler i Vercel, aldrig `VITE_`: `GEMINI_API_KEY` och
+  `SUPABASE_SERVICE_ROLE_KEY`. Den senare får gärna vara en ny hemlig nyckel (`sb_secret_...`),
+  eftersom Supabase fasar ut de gamla.
+- **Uppföljning av kostnad:** [`docs/ai-cost-check.sql`](docs/ai-cost-check.sql).
+- **Databastestet:** `scripts/db/verify-ai-usage.sh` kör migrationen mot en tom lokal Postgres.
+  Återställning: [`docs/ai-usage-ledger-rollback.sql`](docs/ai-usage-ledger-rollback.sql).
+
 - **Beta på Googles gratisnivå.** Beslut (Isaly): appen är en MVP i beta utan betalfunktion och
   kör därför bara på Googles gratisnivå. Håll fakturering avstängd på nyckelns projekt
   (kontrollera i Google AI Studio, repot visar det inte). Gratiskvoten är då också ett tak för
@@ -171,14 +187,17 @@ Plant Care UI → privat Storage-bucket (plant-identification-photos)
   webbläsaren, vilket tar bort EXIF/GPS), växtens namn/art, inomhus/utomhus och användarens
   egen symptombeskrivning (diagnos). Inget användar-id, ingen plats och inga andra uppgifter.
   Fel från Google loggas bara som statuskod, aldrig svarskroppen.
-- **Kostnadsskydd:** max 30 identifieringar och 30 diagnoser per användare och 24 h,
-  bildstorlek ≤ 8 MB, `maxOutputTokens` 2048, timeout 30 s. Ingen global dygnsbudget finns.
-  Gratiskvoten är det yttre taket. Om fakturering
-  någon gång aktiveras behövs en budget med larm i Google Cloud (Billing → Budgets & alerts);
-  ett budgetlarm är en avisering, **inte en hård spärr**, och en hård gräns kräver en API-kvot
-  per dag eller en automation som stänger av fakturering/API:et.
-- AI-nyckeln (`GEMINI_API_KEY`) är en **Supabase secret**, inte en Vercel-miljövariabel eller
-  `VITE_`-variabel — den når aldrig klientbunten eller TanStack Starts serverkod.
+- **Kostnadsskydd:** gränserna ovan, bildstorlek högst 8 MB och ett tak för svarets längd.
+  Gratiskvoten är det yttre taket. Om fakturering aktiveras behövs en budget med larm i Google
+  Cloud. Ett budgetlarm är en avisering, **inte en hård spärr**.
+
+## AI-växtidentifiering
+
+Användaren tar eller väljer ett foto av en växt, AI föreslår en art, och användaren bekräftar eller
+rättar resultatet innan en växt sparas.
+
+- **`src/services/plantIdentificationService.ts`** är domänfunktionen (`identifyPlant(userId, file)`).
+  AI-leverantören finns bara i `src/server/ai/`.
 - Foto laddas upp till en **privat** Storage-bucket (`plant-identification-photos`,
   `{user_id}/{identification_id}/photo.jpg`) innan analys; efter bekräftelse återanvänds samma
   foto som växtens publika `photo_url` via befintliga `storageService.uploadPhoto`.
@@ -194,15 +213,14 @@ och de nya fälten på `plants`.
 ## Sjukdomsdiagnos
 
 AI-baserad diagnos av sjukdomar, skadedjur och näringsbrist från foto — samma AI-mönster som
-växtidentifieringen ovan (Supabase Edge Function, Gemini Vision, Zod-validerat strukturerat
-resultat), men en **helt separat analys**, explicit avgränsad från identifieringsfunktionen redan
+växtidentifieringen ovan (egen serverkod, Gemini Vision, Zod-validerat strukturerat resultat), men en **helt separat analys**, explicit avgränsad från identifieringsfunktionen redan
 i ursprungsspecen: identifiering avgör _vilken art_ en obekräftad växt är, diagnos bedömer _vad som
 är fel_ på en växt användaren redan har sparat. De delar inget AI-anrop, ingen tabell och ingen
 Storage-bucket.
 
 ```
 Plant Care UI (växtens sida) → privat Storage-bucket (plant-diagnosis-photos)
-                             → supabase/functions/diagnose-plant (Edge Function, Deno)
+                             → /api/ai/diagnose-plant (src/server/ai/diagnose-plant)
                              → Gemini Vision → Zod-validerat strukturerat resultat
                              → plant_diagnoses (AI:ns bedömning)
                              → användaren sparar (till växtens historik) eller stänger utan att spara
@@ -210,8 +228,8 @@ Plant Care UI (växtens sida) → privat Storage-bucket (plant-diagnosis-photos)
 
 - **`src/services/plantDiagnosisService.ts`** är domänfunktionen (`diagnosePlant(userId, plantId,
 file, symptomDescription)`); AI-leverantören lever bara i
-  `supabase/functions/diagnose-plant/providers/`, med sin egen prompt som uttryckligen instrueras
-  att **inte** identifiera växtart — det är identify-plants jobb, inte diagnose-plants.
+  `src/server/ai/diagnose-plant/`, med sin egen prompt som uttryckligen instrueras
+  att **inte** identifiera växtart — det är identifieringens jobb.
 - Input är ett foto av en redan sparad växt, en valfri fritextbeskrivning av symptom
   användaren skriver in, och den kontext appen redan känner till om växten (art, inne/ute) —
   ingen ny väderintegration.

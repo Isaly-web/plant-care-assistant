@@ -1,5 +1,6 @@
 import { useRef, type ChangeEvent } from "react";
 import { Camera, ImagePlus, Loader2 } from "lucide-react";
+import { AiQuotaNote } from "@/components/ai/AiQuotaNote";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -73,8 +74,13 @@ export function IdentifyCapture({
         />
       </Card>
 
+      <AiQuotaNote feature="plant_identification" />
+
       {error && (
-        <Card className="border-[var(--color-urgent)]/40 p-4 text-sm text-[var(--color-urgent)]">
+        <Card
+          role="alert"
+          className="border-[var(--color-urgent)]/40 p-4 text-sm text-[var(--color-urgent)]"
+        >
           {error}
         </Card>
       )}

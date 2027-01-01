@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, Todo, type LegalSection } from "@/components/legal/LegalPage";
 import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
+import { publicHead } from "@/lib/seo";
 
 // Content reflects what the repository actually does. Anything Isaly must decide or confirm is
 // marked with <Todo>. Do not remove a TODO without a legal/business decision behind the
@@ -8,12 +9,12 @@ import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({
-    meta: [
-      { title: `Integritetspolicy – ${APP_NAME}` },
-      { name: "description", content: `Hur ${APP_NAME} behandlar personuppgifter.` },
-    ],
-  }),
+  head: () =>
+    publicHead({
+      path: "/privacy",
+      title: `Integritetspolicy – ${APP_NAME}`,
+      description: `Hur ${APP_NAME} behandlar personuppgifter.`,
+    }),
 });
 
 const sections: LegalSection[] = [
@@ -52,6 +53,21 @@ const sections: LegalSection[] = [
         </li>
         <li>Orter som används för väderbaserade skötselråd.</li>
         <li>Feedback du skickar via feedbackknappen, tillsammans med din e-postadress.</li>
+        <li>
+          AI-användning: tidpunkt, funktion, AI-modell, antal tokens och om anropet lyckades, för
+          att räkna din månadsgräns och visa din AI-användning. Dina foton och AI-svaren finns inte
+          i den här loggen.
+        </li>
+        <li>
+          Användningsstatistik: vilka delar av appen du använder, till exempel att du besökt
+          startsidan, skapat konto, loggat in eller lagt till din första växt. Händelserna kopplas
+          till ett slumpmässigt anonymt id som sparas i din webbläsare (localStorage), ett
+          sessions-id och, när du är inloggad, ditt användar-id i appen. Vi sparar också enhetstyp,
+          webbläsare, operativsystem, språk och land eller region (härlett ur anslutningen utan att
+          IP-adressen sparas), samt hur du kom till appen (hänvisande sida och eventuella
+          UTM-parametrar). Händelserna innehåller inte din e-postadress, dina foton eller texter du
+          skrivit.
+        </li>
       </ul>
     ),
   },
@@ -61,8 +77,13 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Vi behandlar uppgifterna för att tillhandahålla tjänsten (skötselschema, identifiering och
-        diagnos av växter) och för att felsöka och förbättra den.{" "}
-        <Todo>RÄTTSLIG GRUND PER ÄNDAMÅL – BEKRÄFTA</Todo>
+        diagnos av växter) och för att felsöka och förbättra den. Användningsstatistiken används för
+        att förstå hur appen används och förbättra den, inte för reklam.{" "}
+        <Todo>RÄTTSLIG GRUND PER ÄNDAMÅL – BEKRÄFTA</Todo>{" "}
+        <Todo>
+          JURIST: BEDÖM OM ANVÄNDNINGSSTATISTIKEN KRÄVER SAMTYCKE (ANONYMT ID LAGRAS I WEBBLÄSAREN,
+          ePRIVACY-REGLERNA) ELLER KAN GRUNDAS PÅ BERÄTTIGAT INTRESSE, OCH OM ETT VAL I APPEN BEHÖVS
+        </Todo>
       </p>
     ),
   },
@@ -88,6 +109,10 @@ const sections: LegalSection[] = [
           </Todo>
         </li>
         <li>Isaly Feedback Hub (mottagning av feedback du skickar).</li>
+        <li>
+          Isaly Analytics Hub (mottagning av användningsstatistiken ovan). Händelserna skickas via
+          appens egen server, som lägger på appens nyckel, vidare till Isaly Analytics Hub.
+        </li>
         <li>
           Överföring utanför EU/EES:{" "}
           <Todo>
@@ -118,7 +143,8 @@ const sections: LegalSection[] = [
         <Todo>
           JURIST: BEKRÄFTA 12 MÅNADER OCH OM FÖRVARNING SKA SKICKAS; RETENTIONSTIDER FÖR
           AI-RESULTAT, LOGGAR OCH FEEDBACK
-        </Todo>
+        </Todo>{" "}
+        <Todo>BESLUTA OCH INFÖR GALLRINGSTID FÖR ANVÄNDNINGSSTATISTIK (T.EX. 24 MÅNADER)</Todo>
       </p>
     ),
   },
@@ -145,7 +171,13 @@ const sections: LegalSection[] = [
         oss ta bort den i alla appar. Mejlar du <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> i
         stället raderar vi appens uppgifter inom 30 dagar. Vill du att hela ditt Isaly-konto tas
         bort i alla appar, skriv det i mejlet; vi raderar då kontot och uppgifterna i samtliga appar
-        inom 30 dagar.{" "}
+        inom 30 dagar. Det du skickat som feedback och användningsstatistiken ligger i Isaly
+        Feedback Hub och Isaly Analytics Hub, separata tjänster, och tas inte bort när du raderar
+        dina uppgifter här.{" "}
+        <Todo>
+          JURIST: BEKRÄFTA OM FEEDBACK OCH ANVÄNDNINGSSTATISTIK FÅR BEHÅLLAS EFTER RADERING
+          (RÄTTSLIG GRUND, RADERINGSRÄTT, HUR LÄNGE)
+        </Todo>{" "}
         <Todo>
           JURIST: bekräfta fristen, hur länge uppgifter får finnas kvar i säkerhetskopior, och hur
           Feedback Hub (separat tjänst) hanteras
@@ -169,7 +201,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Integritetspolicy"
-      lastUpdated="2026-11-03"
+      lastUpdated="2027-01-01"
       intro={<p>Den här policyn beskriver hur {APP_NAME} behandlar personuppgifter.</p>}
       sections={sections}
     />

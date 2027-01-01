@@ -4,6 +4,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ location }) => {
     const { data, error } = await supabase.auth.getSession();
     // Back to the page the user tried to open once they have signed in (Isaly App Foundation).

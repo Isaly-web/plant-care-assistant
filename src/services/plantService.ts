@@ -30,6 +30,15 @@ export async function fetchPlants(): Promise<Plant[]> {
   return (data ?? []).map(mapPlant);
 }
 
+/** How many plants the signed-in user has ever added, archived ones included (RLS scopes it). */
+export async function countPlants(): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("plants")
+    .select("id", { count: "exact", head: true });
+  if (error) throw error;
+  return count;
+}
+
 export async function fetchPlant(id: string): Promise<Plant | null> {
   const { data, error } = await supabase.from("plants").select("*").eq("id", id).maybeSingle();
   if (error) throw error;

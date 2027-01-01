@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { HelpHint } from "@/components/help/HelpHint";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { Spinner } from "@/components/ui/spinner";
 import { DiagnoseCapture } from "@/components/plants/DiagnoseCapture";
@@ -87,6 +88,7 @@ function DiagnosePlantPage() {
       <PageHeader
         title="Diagnostisera växt"
         subtitle={`Ta eller välj ett foto av ${plant.name}, så försöker vi se vad som är fel.`}
+        action={<HelpHint categoryId="ai" sectionId="diagnos" />}
       />
 
       {!outcome ? (

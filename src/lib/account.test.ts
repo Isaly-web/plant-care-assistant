@@ -77,11 +77,15 @@ describe("delete_account_app_data migration", () => {
   const dir = join(__dirname, "../../supabase/migrations");
   const sqls = readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
+    .sort()
     .map((f) => readFileSync(join(dir, f), "utf8"));
-  const fn = readFileSync(join(dir, "20261105120000_delete_account_app_data.sql"), "utf8").replace(
-    /--.*$/gm,
-    "",
-  );
+  // The newest definition is the one in force.
+  const definition =
+    /create or replace function plant_care\.delete_account_app_data\(\)[\s\S]*?\n\$\$;/;
+  const fn = sqls
+    .map((sql) => definition.exec(sql.replace(/--.*$/gm, ""))?.[0])
+    .filter(Boolean)
+    .at(-1)!;
 
   it("never touches auth.users", () => {
     expect(fn).not.toMatch(/auth\.users/i);

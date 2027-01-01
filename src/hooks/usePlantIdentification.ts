@@ -1,5 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
+import { AI_USAGE_KEY } from "./useMyAiUsage";
 import {
   discardPlantIdentification,
   identifyPlant,
@@ -12,8 +13,11 @@ import {
  * spec's error-handling requirements), rather than a generic toast. */
 export function useIdentifyPlant() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const mutation = useMutation<IdentifyPlantOutcome, Error, File>({
     mutationFn: (file: File) => identifyPlant(user!.id, file),
+    // The numbers shown next to the button follow.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: AI_USAGE_KEY }),
   });
   return {
     identifyPlant: mutation.mutateAsync,

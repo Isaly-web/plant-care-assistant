@@ -23,4 +23,5 @@ npx eslint . --max-warnings 0
 npx vitest run            # tests
 npm run typecheck         # tsc -b --noEmit
 node scripts/smoke-server.mjs   # CI: smoke test of the built server (after a build)
+scripts/db/verify-ai-usage.sh   # CI: AI allowance migration, against a throw-away local Postgres
 ```
