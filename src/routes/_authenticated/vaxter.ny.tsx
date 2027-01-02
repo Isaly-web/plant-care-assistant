@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useSpeciesQuery } from "@/hooks/queries";
 import { useCreatePlant } from "@/hooks/mutations";
 import { useAuth } from "@/hooks/useAuth";
+import { trackFirstPlantIfFirst } from "@/lib/track-milestone";
 import {
   confirmPlantIdentification,
   copyIdentificationPhotoToPlantPhoto,
@@ -87,6 +88,8 @@ function AddPlantPage() {
         identifiedAt: new Date().toISOString(),
       }),
     });
+
+    trackFirstPlantIfFirst(user?.id);
 
     if (prefill) {
       // The user's final form values are the source of truth — including

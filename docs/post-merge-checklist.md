@@ -40,9 +40,9 @@ what applies. Write "N/A" for the rest. Never paste secret values — names only
 
 ### 5. Area-specific checks (tick what the PR touched)
 
-**Plant identification (`identify-plant` edge function)**
+**AI (`src/server/ai`, plant identification and diagnosis)**
 
-- [ ] Identifying a test plant photo returns a result
+- [ ] Identifying and diagnosing a test photo returns a result, and Inställningar > AI-användning goes up by one
 - [ ] A failure (bad image, service down, over limit) shows a clear message and the app still works
 - [ ] No API keys or user photos in logs
 

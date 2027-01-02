@@ -4,9 +4,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     storage: { from: vi.fn() },
     from: vi.fn(),
-    functions: { invoke: vi.fn() },
   },
 }));
+
+vi.mock("@/lib/ai-api", () => ({ postAi: vi.fn() }));
 
 vi.mock("@/lib/imageProcessing", () => ({
   validateImageFile: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock("./storageService", () => ({
 }));
 
 import { supabase } from "@/integrations/supabase/client";
+import { postAi } from "@/lib/ai-api";
 import { compressImage, validateImageFile } from "@/lib/imageProcessing";
 import { uploadPhoto } from "./storageService";
 import {
@@ -64,10 +66,7 @@ describe("identifyPlant", () => {
       alternatives: [],
       observations: ["Tydliga flikiga blad."],
     };
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: aiResult,
-      error: null,
-    } as never);
+    vi.mocked(postAi).mockResolvedValue({ ok: true, status: 200, data: aiResult });
 
     const outcome = await identifyPlant("user-1", fakeFile());
 
@@ -77,13 +76,12 @@ describe("identifyPlant", () => {
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({ status: "pending", storage_path: outcome.storagePath }),
     );
-    expect(supabase.functions.invoke).toHaveBeenCalledWith(
-      "identify-plant",
-      expect.objectContaining({ body: { identificationId: outcome.identificationId } }),
-    );
+    expect(postAi).toHaveBeenCalledWith("identify-plant", {
+      identificationId: outcome.identificationId,
+    });
   });
 
-  it("surfaces the edge function's 401 message for an unauthenticated caller", async () => {
+  it("surfaces the AI route's 401 message for an unauthenticated caller", async () => {
     vi.mocked(validateImageFile).mockReturnValue(null);
     vi.mocked(compressImage).mockResolvedValue({ blob: new Blob(["x"]), width: 10, height: 10 });
     vi.mocked(supabase.storage.from).mockReturnValue({
@@ -93,11 +91,8 @@ describe("identifyPlant", () => {
       insert: vi.fn().mockResolvedValue({ error: null }),
     } as never);
 
-    const response = new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: null,
-      error: { context: response },
-    } as never);
+    const failure = { ok: false as const, status: 401, body: { error: "Unauthorized" } };
+    vi.mocked(postAi).mockResolvedValue(failure);
 
     await expect(identifyPlant("user-1", fakeFile())).rejects.toThrow("Unauthorized");
   });
@@ -112,11 +107,8 @@ describe("identifyPlant", () => {
       insert: vi.fn().mockResolvedValue({ error: null }),
     } as never);
 
-    const response = new Response("not json", { status: 422 });
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: null,
-      error: { context: response },
-    } as never);
+    const failure = { ok: false as const, status: 422, body: null };
+    vi.mocked(postAi).mockResolvedValue(failure);
 
     await expect(identifyPlant("user-1", fakeFile())).rejects.toThrow(
       "Vi kunde inte identifiera växten. Försök igen.",
@@ -138,10 +130,7 @@ describe("identifyPlant", () => {
       alternatives: [],
       observations: ["Ingen växt kunde identifieras i bilden."],
     };
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: aiResult,
-      error: null,
-    } as never);
+    vi.mocked(postAi).mockResolvedValue({ ok: true, status: 200, data: aiResult });
 
     const outcome = await identifyPlant("user-1", fakeFile());
     expect(outcome.result.identification.confidence).toBeLessThan(0.1);
@@ -166,12 +155,12 @@ describe("identifyPlant", () => {
     const assertion = expect(promise).rejects.toMatchObject({
       message: "Det tog för lång tid att analysera bilden. Försök igen.",
     });
-    await vi.advanceTimersByTimeAsync(45_000);
+    await vi.advanceTimersByTimeAsync(75_000);
     await assertion;
 
     // And crucially: it never got anywhere near Storage/the network.
     expect(supabase.storage.from).not.toHaveBeenCalled();
-    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(postAi).not.toHaveBeenCalled();
   });
 
   it("still resolves normally well within the timeout window", async () => {
@@ -192,10 +181,7 @@ describe("identifyPlant", () => {
       alternatives: [],
       observations: [],
     };
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: aiResult,
-      error: null,
-    } as never);
+    vi.mocked(postAi).mockResolvedValue({ ok: true, status: 200, data: aiResult });
 
     const outcome = await identifyPlant("user-1", fakeFile());
     expect(outcome.result).toEqual(aiResult);

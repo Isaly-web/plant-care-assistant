@@ -3,7 +3,7 @@ import { CalendarDays, LayoutGrid, Leaf, Plus, Settings, Sprout } from "lucide-r
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Idag", icon: LayoutGrid },
+  { to: "/idag", label: "Idag", icon: LayoutGrid },
   { to: "/vaxter", label: "Mina växter", icon: Leaf },
   { to: "/skord", label: "Skörd", icon: Sprout },
   { to: "/kalender", label: "Kalender", icon: CalendarDays },
@@ -38,7 +38,6 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: t
   return (
     <Link
       to={to}
-      activeOptions={{ exact: to === "/" }}
       className="flex w-16 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium text-[var(--color-ink-muted)] transition-colors"
       activeProps={{ className: "!text-[var(--color-primary)]" }}
     >

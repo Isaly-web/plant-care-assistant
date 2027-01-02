@@ -9,25 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LoggaInRouteImport } from './routes/logga-in'
+import { Route as OfflineDothtmlRouteImport } from './routes/offline[.]html'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAiAnvandningRouteImport } from './routes/_authenticated/ai-anvandning'
 import { Route as AuthenticatedFeedbackRouteImport } from './routes/_authenticated/feedback'
+import { Route as AuthenticatedIdagRouteImport } from './routes/_authenticated/idag'
 import { Route as AuthenticatedInstallningarRouteImport } from './routes/_authenticated/installningar'
 import { Route as AuthenticatedKalenderRouteImport } from './routes/_authenticated/kalender'
 import { Route as AuthenticatedSkordRouteImport } from './routes/_authenticated/skord'
+import { Route as HjalpIndexRouteImport } from './routes/hjalp.index'
 import { Route as AuthenticatedFeedbackIdRouteImport } from './routes/_authenticated/feedback.$id'
 import { Route as AuthenticatedVaxterIndexRouteImport } from './routes/_authenticated/vaxter.index'
 import { Route as AuthenticatedVaxterIdentifieraRouteImport } from './routes/_authenticated/vaxter.identifiera'
 import { Route as AuthenticatedVaxterNyRouteImport } from './routes/_authenticated/vaxter.ny'
+import { Route as ApiAiDiagnosePlantRouteImport } from './routes/api/ai/diagnose-plant'
+import { Route as ApiAiIdentifyPlantRouteImport } from './routes/api/ai/identify-plant'
+import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
+import { Route as HjalpCategoryIdSectionIdRouteImport } from './routes/hjalp.$categoryId.$sectionId'
 import { Route as AuthenticatedVaxterIdIndexRouteImport } from './routes/_authenticated/vaxter.$id.index'
 import { Route as AuthenticatedVaxterIdDiagnosRouteImport } from './routes/_authenticated/vaxter.$id.diagnos'
 import { Route as AuthenticatedVaxterIdRedigeraRouteImport } from './routes/_authenticated/vaxter.$id.redigera'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -42,6 +57,11 @@ const LoggaInRoute = LoggaInRouteImport.update({
   path: '/logga-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfflineDothtmlRoute = OfflineDothtmlRouteImport.update({
+  id: '/offline.html',
+  path: '/offline.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -52,19 +72,35 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SwDotjsRoute = SwDotjsRouteImport.update({
+  id: '/sw.js',
+  path: '/sw.js',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedAiAnvandningRoute =
+  AuthenticatedAiAnvandningRouteImport.update({
+    id: '/ai-anvandning',
+    path: '/ai-anvandning',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFeedbackRoute = AuthenticatedFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIdagRoute = AuthenticatedIdagRouteImport.update({
+  id: '/idag',
+  path: '/idag',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedInstallningarRoute =
@@ -82,6 +118,11 @@ const AuthenticatedSkordRoute = AuthenticatedSkordRouteImport.update({
   id: '/skord',
   path: '/skord',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const HjalpIndexRoute = HjalpIndexRouteImport.update({
+  id: '/hjalp/',
+  path: '/hjalp/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedFeedbackIdRoute = AuthenticatedFeedbackIdRouteImport.update({
   id: '/$id',
@@ -105,6 +146,27 @@ const AuthenticatedVaxterNyRoute = AuthenticatedVaxterNyRouteImport.update({
   path: '/vaxter/ny',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAiDiagnosePlantRoute = ApiAiDiagnosePlantRouteImport.update({
+  id: '/api/ai/diagnose-plant',
+  path: '/api/ai/diagnose-plant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiIdentifyPlantRoute = ApiAiIdentifyPlantRouteImport.update({
+  id: '/api/ai/identify-plant',
+  path: '/api/ai/identify-plant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
+  id: '/api/public/track',
+  path: '/api/public/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HjalpCategoryIdSectionIdRoute =
+  HjalpCategoryIdSectionIdRouteImport.update({
+    id: '/hjalp/$categoryId/$sectionId',
+    path: '/hjalp/$categoryId/$sectionId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedVaxterIdIndexRoute =
   AuthenticatedVaxterIdIndexRouteImport.update({
     id: '/vaxter/$id/',
@@ -125,38 +187,58 @@ const AuthenticatedVaxterIdRedigeraRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthenticatedIndexRoute
+  '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/logga-in': typeof LoggaInRoute
+  '/offline.html': typeof OfflineDothtmlRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
+  '/ai-anvandning': typeof AuthenticatedAiAnvandningRoute
   '/feedback': typeof AuthenticatedFeedbackRouteWithChildren
+  '/idag': typeof AuthenticatedIdagRoute
   '/installningar': typeof AuthenticatedInstallningarRoute
   '/kalender': typeof AuthenticatedKalenderRoute
   '/skord': typeof AuthenticatedSkordRoute
+  '/hjalp/': typeof HjalpIndexRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/vaxter/identifiera': typeof AuthenticatedVaxterIdentifieraRoute
   '/vaxter/ny': typeof AuthenticatedVaxterNyRoute
+  '/api/ai/diagnose-plant': typeof ApiAiDiagnosePlantRoute
+  '/api/ai/identify-plant': typeof ApiAiIdentifyPlantRoute
+  '/api/public/track': typeof ApiPublicTrackRoute
+  '/hjalp/$categoryId/$sectionId': typeof HjalpCategoryIdSectionIdRoute
   '/vaxter/': typeof AuthenticatedVaxterIndexRoute
   '/vaxter/$id/diagnos': typeof AuthenticatedVaxterIdDiagnosRoute
   '/vaxter/$id/redigera': typeof AuthenticatedVaxterIdRedigeraRoute
   '/vaxter/$id/': typeof AuthenticatedVaxterIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/logga-in': typeof LoggaInRoute
+  '/offline.html': typeof OfflineDothtmlRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
+  '/ai-anvandning': typeof AuthenticatedAiAnvandningRoute
   '/feedback': typeof AuthenticatedFeedbackRouteWithChildren
+  '/idag': typeof AuthenticatedIdagRoute
   '/installningar': typeof AuthenticatedInstallningarRoute
   '/kalender': typeof AuthenticatedKalenderRoute
   '/skord': typeof AuthenticatedSkordRoute
-  '/': typeof AuthenticatedIndexRoute
+  '/hjalp': typeof HjalpIndexRoute
   '/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/vaxter/identifiera': typeof AuthenticatedVaxterIdentifieraRoute
   '/vaxter/ny': typeof AuthenticatedVaxterNyRoute
+  '/api/ai/diagnose-plant': typeof ApiAiDiagnosePlantRoute
+  '/api/ai/identify-plant': typeof ApiAiIdentifyPlantRoute
+  '/api/public/track': typeof ApiPublicTrackRoute
+  '/hjalp/$categoryId/$sectionId': typeof HjalpCategoryIdSectionIdRoute
   '/vaxter': typeof AuthenticatedVaxterIndexRoute
   '/vaxter/$id/diagnos': typeof AuthenticatedVaxterIdDiagnosRoute
   '/vaxter/$id/redigera': typeof AuthenticatedVaxterIdRedigeraRoute
@@ -164,20 +246,30 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/logga-in': typeof LoggaInRoute
+  '/offline.html': typeof OfflineDothtmlRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/ai-anvandning': typeof AuthenticatedAiAnvandningRoute
   '/_authenticated/feedback': typeof AuthenticatedFeedbackRouteWithChildren
+  '/_authenticated/idag': typeof AuthenticatedIdagRoute
   '/_authenticated/installningar': typeof AuthenticatedInstallningarRoute
   '/_authenticated/kalender': typeof AuthenticatedKalenderRoute
   '/_authenticated/skord': typeof AuthenticatedSkordRoute
-  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/hjalp/': typeof HjalpIndexRoute
   '/_authenticated/feedback/$id': typeof AuthenticatedFeedbackIdRoute
   '/_authenticated/vaxter/identifiera': typeof AuthenticatedVaxterIdentifieraRoute
   '/_authenticated/vaxter/ny': typeof AuthenticatedVaxterNyRoute
+  '/api/ai/diagnose-plant': typeof ApiAiDiagnosePlantRoute
+  '/api/ai/identify-plant': typeof ApiAiIdentifyPlantRoute
+  '/api/public/track': typeof ApiPublicTrackRoute
+  '/hjalp/$categoryId/$sectionId': typeof HjalpCategoryIdSectionIdRoute
   '/_authenticated/vaxter/': typeof AuthenticatedVaxterIndexRoute
   '/_authenticated/vaxter/$id/diagnos': typeof AuthenticatedVaxterIdDiagnosRoute
   '/_authenticated/vaxter/$id/redigera': typeof AuthenticatedVaxterIdRedigeraRoute
@@ -189,55 +281,85 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/logga-in'
+    | '/offline.html'
     | '/privacy'
     | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
+    | '/ai-anvandning'
     | '/feedback'
+    | '/idag'
     | '/installningar'
     | '/kalender'
     | '/skord'
+    | '/hjalp/'
     | '/feedback/$id'
     | '/vaxter/identifiera'
     | '/vaxter/ny'
+    | '/api/ai/diagnose-plant'
+    | '/api/ai/identify-plant'
+    | '/api/public/track'
+    | '/hjalp/$categoryId/$sectionId'
     | '/vaxter/'
     | '/vaxter/$id/diagnos'
     | '/vaxter/$id/redigera'
     | '/vaxter/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/auth'
     | '/logga-in'
+    | '/offline.html'
     | '/privacy'
     | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
+    | '/ai-anvandning'
     | '/feedback'
+    | '/idag'
     | '/installningar'
     | '/kalender'
     | '/skord'
-    | '/'
+    | '/hjalp'
     | '/feedback/$id'
     | '/vaxter/identifiera'
     | '/vaxter/ny'
+    | '/api/ai/diagnose-plant'
+    | '/api/ai/identify-plant'
+    | '/api/public/track'
+    | '/hjalp/$categoryId/$sectionId'
     | '/vaxter'
     | '/vaxter/$id/diagnos'
     | '/vaxter/$id/redigera'
     | '/vaxter/$id'
   id:
     | '__root__'
+    | '/'
     | '/_authenticated'
     | '/auth'
     | '/logga-in'
+    | '/offline.html'
     | '/privacy'
     | '/reset-password'
+    | '/sitemap.xml'
+    | '/sw.js'
     | '/terms'
+    | '/_authenticated/ai-anvandning'
     | '/_authenticated/feedback'
+    | '/_authenticated/idag'
     | '/_authenticated/installningar'
     | '/_authenticated/kalender'
     | '/_authenticated/skord'
-    | '/_authenticated/'
+    | '/hjalp/'
     | '/_authenticated/feedback/$id'
     | '/_authenticated/vaxter/identifiera'
     | '/_authenticated/vaxter/ny'
+    | '/api/ai/diagnose-plant'
+    | '/api/ai/identify-plant'
+    | '/api/public/track'
+    | '/hjalp/$categoryId/$sectionId'
     | '/_authenticated/vaxter/'
     | '/_authenticated/vaxter/$id/diagnos'
     | '/_authenticated/vaxter/$id/redigera'
@@ -245,16 +367,32 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   LoggaInRoute: typeof LoggaInRoute
+  OfflineDothtmlRoute: typeof OfflineDothtmlRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SwDotjsRoute: typeof SwDotjsRoute
   TermsRoute: typeof TermsRoute
+  HjalpIndexRoute: typeof HjalpIndexRoute
+  ApiAiDiagnosePlantRoute: typeof ApiAiDiagnosePlantRoute
+  ApiAiIdentifyPlantRoute: typeof ApiAiIdentifyPlantRoute
+  ApiPublicTrackRoute: typeof ApiPublicTrackRoute
+  HjalpCategoryIdSectionIdRoute: typeof HjalpCategoryIdSectionIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
@@ -276,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoggaInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/offline.html': {
+      id: '/offline.html'
+      path: '/offline.html'
+      fullPath: '/offline.html'
+      preLoaderRoute: typeof OfflineDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -290,6 +435,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sw.js': {
+      id: '/sw.js'
+      path: '/sw.js'
+      fullPath: '/sw.js'
+      preLoaderRoute: typeof SwDotjsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -297,11 +456,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+    '/_authenticated/ai-anvandning': {
+      id: '/_authenticated/ai-anvandning'
+      path: '/ai-anvandning'
+      fullPath: '/ai-anvandning'
+      preLoaderRoute: typeof AuthenticatedAiAnvandningRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/feedback': {
@@ -309,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof AuthenticatedFeedbackRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/idag': {
+      id: '/_authenticated/idag'
+      path: '/idag'
+      fullPath: '/idag'
+      preLoaderRoute: typeof AuthenticatedIdagRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/installningar': {
@@ -331,6 +497,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/skord'
       preLoaderRoute: typeof AuthenticatedSkordRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/hjalp/': {
+      id: '/hjalp/'
+      path: '/hjalp'
+      fullPath: '/hjalp/'
+      preLoaderRoute: typeof HjalpIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/feedback/$id': {
       id: '/_authenticated/feedback/$id'
@@ -359,6 +532,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/vaxter/ny'
       preLoaderRoute: typeof AuthenticatedVaxterNyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/ai/diagnose-plant': {
+      id: '/api/ai/diagnose-plant'
+      path: '/api/ai/diagnose-plant'
+      fullPath: '/api/ai/diagnose-plant'
+      preLoaderRoute: typeof ApiAiDiagnosePlantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/identify-plant': {
+      id: '/api/ai/identify-plant'
+      path: '/api/ai/identify-plant'
+      fullPath: '/api/ai/identify-plant'
+      preLoaderRoute: typeof ApiAiIdentifyPlantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/track': {
+      id: '/api/public/track'
+      path: '/api/public/track'
+      fullPath: '/api/public/track'
+      preLoaderRoute: typeof ApiPublicTrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hjalp/$categoryId/$sectionId': {
+      id: '/hjalp/$categoryId/$sectionId'
+      path: '/hjalp/$categoryId/$sectionId'
+      fullPath: '/hjalp/$categoryId/$sectionId'
+      preLoaderRoute: typeof HjalpCategoryIdSectionIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/vaxter/$id/': {
       id: '/_authenticated/vaxter/$id/'
@@ -398,11 +599,12 @@ const AuthenticatedFeedbackRouteWithChildren =
   )
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAiAnvandningRoute: typeof AuthenticatedAiAnvandningRoute
   AuthenticatedFeedbackRoute: typeof AuthenticatedFeedbackRouteWithChildren
+  AuthenticatedIdagRoute: typeof AuthenticatedIdagRoute
   AuthenticatedInstallningarRoute: typeof AuthenticatedInstallningarRoute
   AuthenticatedKalenderRoute: typeof AuthenticatedKalenderRoute
   AuthenticatedSkordRoute: typeof AuthenticatedSkordRoute
-  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedVaxterIdentifieraRoute: typeof AuthenticatedVaxterIdentifieraRoute
   AuthenticatedVaxterNyRoute: typeof AuthenticatedVaxterNyRoute
   AuthenticatedVaxterIndexRoute: typeof AuthenticatedVaxterIndexRoute
@@ -412,11 +614,12 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAiAnvandningRoute: AuthenticatedAiAnvandningRoute,
   AuthenticatedFeedbackRoute: AuthenticatedFeedbackRouteWithChildren,
+  AuthenticatedIdagRoute: AuthenticatedIdagRoute,
   AuthenticatedInstallningarRoute: AuthenticatedInstallningarRoute,
   AuthenticatedKalenderRoute: AuthenticatedKalenderRoute,
   AuthenticatedSkordRoute: AuthenticatedSkordRoute,
-  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedVaxterIdentifieraRoute: AuthenticatedVaxterIdentifieraRoute,
   AuthenticatedVaxterNyRoute: AuthenticatedVaxterNyRoute,
   AuthenticatedVaxterIndexRoute: AuthenticatedVaxterIndexRoute,
@@ -429,12 +632,21 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   LoggaInRoute: LoggaInRoute,
+  OfflineDothtmlRoute: OfflineDothtmlRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SwDotjsRoute: SwDotjsRoute,
   TermsRoute: TermsRoute,
+  HjalpIndexRoute: HjalpIndexRoute,
+  ApiAiDiagnosePlantRoute: ApiAiDiagnosePlantRoute,
+  ApiAiIdentifyPlantRoute: ApiAiIdentifyPlantRoute,
+  ApiPublicTrackRoute: ApiPublicTrackRoute,
+  HjalpCategoryIdSectionIdRoute: HjalpCategoryIdSectionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { APP_NAME } from "@/lib/app-config";
+import { APP_NAME, SIGNED_IN_HOME } from "@/lib/app-config";
 import { authText } from "@/lib/auth-text";
 
 export const Route = createFileRoute("/reset-password")({
@@ -53,7 +53,7 @@ function ResetPasswordPage() {
     setLoading(false);
     if (updateError) return void toast.error(authErrorMessage(updateError, authText));
     toast.success("Lösenordet är bytt.");
-    navigate({ to: "/", replace: true });
+    navigate({ to: SIGNED_IN_HOME, replace: true });
   }
 
   return (

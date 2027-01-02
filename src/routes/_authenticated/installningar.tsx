@@ -11,7 +11,15 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotificationsQuery } from "@/hooks/queries";
 import { formatRelativePast } from "@/lib/date";
-import { Bell, LogOut, MessageSquare, ChevronRight } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  HelpCircle,
+  LogOut,
+  MessageSquare,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/installningar")({
   head: () => ({ meta: [{ title: "Inställningar – Plant Care Assistant" }] }),
@@ -87,18 +95,26 @@ function SettingsPage() {
         )}
       </section>
 
-      <button onClick={() => navigate({ to: "/feedback" })} className="w-full text-left">
-        <Card className="flex items-center gap-3 p-4">
-          <MessageSquare className="h-4 w-4 text-[var(--color-ink-muted)]" />
-          <div className="flex-1">
-            <p className="text-sm font-medium">Min feedback</p>
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Se status och svar på feedback du skickat in
-            </p>
-          </div>
-          <ChevronRight className="h-4 w-4 text-[var(--color-ink-muted)]" />
-        </Card>
-      </button>
+      <nav aria-label="Mer" className="space-y-3">
+        <LinkCard
+          to="/hjalp"
+          icon={HelpCircle}
+          title="Hjälp"
+          text="Så fungerar appen, och hur du installerar den"
+        />
+        <LinkCard
+          to="/ai-anvandning"
+          icon={Sparkles}
+          title="AI-användning"
+          text="Se hur många AI-analyser du har kvar den här månaden"
+        />
+        <LinkCard
+          to="/feedback"
+          icon={MessageSquare}
+          title="Min feedback"
+          text="Se status och svar på feedback du skickat in"
+        />
+      </nav>
 
       <Card className="space-y-3 border border-red-300 p-4">
         <p className="text-sm font-medium">Radera mina uppgifter</p>
@@ -144,5 +160,30 @@ function SettingsPage() {
         Plant Care Assistant · MVP · Väderdata är mockad tills en riktig väder-API kopplas in.
       </Card>
     </div>
+  );
+}
+
+function LinkCard({
+  to,
+  icon: Icon,
+  title,
+  text,
+}: {
+  to: "/hjalp" | "/ai-anvandning" | "/feedback";
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}) {
+  return (
+    <Link to={to} className="block">
+      <Card className="flex items-center gap-3 p-4">
+        <Icon className="h-4 w-4 text-[var(--color-ink-muted)]" aria-hidden />
+        <div className="flex-1">
+          <p className="text-sm font-medium">{title}</p>
+          <p className="text-xs text-[var(--color-ink-muted)]">{text}</p>
+        </div>
+        <ChevronRight className="h-4 w-4 text-[var(--color-ink-muted)]" aria-hidden />
+      </Card>
+    </Link>
   );
 }

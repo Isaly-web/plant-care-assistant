@@ -2,7 +2,7 @@
 // PlantIdentificationCandidate in src/types/domain.ts).
 //
 // `confidence` is the vision model's own qualitative self-assessment,
-// normalized to a 0-1 range by the identify-plant edge function's response
+// normalized to a 0-1 range by the identify-plant AI route's response
 // schema — it is NOT a calibrated statistical probability (Gemini does not
 // produce one). We treat it purely as an ordinal signal for which of three
 // UI tiers to show, never as an exact percentage of "chance of being

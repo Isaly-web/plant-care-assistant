@@ -1,52 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 import { uploadPhoto } from "./storageService";
+import { analyzeUploadedPhoto, withClientTimeout } from "./photoAnalysis";
 import { validateImageFile, validationErrorMessage, compressImage } from "@/lib/imageProcessing";
 import type { PlantIdentificationResult } from "@/types/domain";
 
 const IDENTIFICATION_BUCKET = "plant-identification-photos";
 const GENERIC_ERROR = "Vi kunde inte identifiera växten. Försök igen.";
-// Bounds the whole client-side pipeline (compress -> upload -> insert ->
-// invoke). Without this, a browser-API step that never settles (observed in
-// production: compressImage()'s createImageBitmap()/canvas.toBlob(), which —
-// unlike every other step here — runs entirely outside any test, since the
-// suite mocks it away and vitest's "node" environment can't exercise the
-// real Canvas/ImageBitmap APIs) leaves the UI stuck on "Analyserar bilden…"
-// forever with no result and no error. This guarantees a visible outcome
-// either way, regardless of exactly which step stalls.
-const CLIENT_TIMEOUT_MS = 45_000;
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), timeoutMs);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
-
-/** Reads the identify-plant edge function's structured `{ error }` body off
- * a failed invoke — supabase-js only exposes it via the raw Response on
- * FunctionsHttpError, so this has to be read out by hand rather than off
- * the thrown error's `message`. */
-async function extractErrorMessage(error: unknown): Promise<string> {
-  const context = (error as { context?: Response } | null)?.context;
-  if (context) {
-    try {
-      const body = await context.clone().json();
-      if (typeof body?.error === "string") return body.error;
-    } catch {
-      // not JSON — fall through to the generic message
-    }
-  }
-  return GENERIC_ERROR;
-}
 
 export type IdentifyPlantOutcome = {
   identificationId: string;
@@ -57,7 +16,7 @@ export type IdentifyPlantOutcome = {
 /** Plant Care's domain entry point for AI plant identification —
  * `identifyPlant(image)` from the spec. Provider details (which vision
  * model, prompt, response schema) live entirely server-side in the
- * identify-plant edge function; this only knows "give me a photo, get back
+ * AI route (src/server/ai/identify-plant); this only knows "give me a photo, get back
  * a structured result". Uploads to a private, user-scoped bucket first
  * (never public — see the 20260821170000 migration), then invokes the
  * server-side AI call. Throws with a user-facing Swedish message on any
@@ -65,11 +24,7 @@ export type IdentifyPlantOutcome = {
  * "I can't tell what this is" is a valid, successful outcome and is
  * returned normally, not thrown. */
 export async function identifyPlant(userId: string, file: File): Promise<IdentifyPlantOutcome> {
-  return withTimeout(
-    identifyPlantUnbounded(userId, file),
-    CLIENT_TIMEOUT_MS,
-    "Det tog för lång tid att analysera bilden. Försök igen.",
-  );
+  return withClientTimeout(identifyPlantUnbounded(userId, file));
 }
 
 async function identifyPlantUnbounded(userId: string, file: File): Promise<IdentifyPlantOutcome> {
@@ -90,20 +45,13 @@ async function identifyPlantUnbounded(userId: string, file: File): Promise<Ident
     .insert({ id: identificationId, storage_path: path, status: "pending" });
   if (insertError) throw new Error("Kunde inte spara bilden. Försök igen.");
 
-  const result = await invokeIdentifyPlant(identificationId);
-  return { identificationId, storagePath: path, result };
-}
-
-async function invokeIdentifyPlant(identificationId: string): Promise<PlantIdentificationResult> {
-  const { data, error } = await supabase.functions.invoke<PlantIdentificationResult>(
+  const result = await analyzeUploadedPhoto<PlantIdentificationResult>(
     "identify-plant",
-    {
-      body: { identificationId },
-    },
+    { identificationId },
+    GENERIC_ERROR,
+    () => discardPlantIdentification(identificationId, path),
   );
-  if (error) throw new Error(await extractErrorMessage(error));
-  if (!data) throw new Error(GENERIC_ERROR);
-  return data;
+  return { identificationId, storagePath: path, result };
 }
 
 /** Links the confirmed identification to the newly-created plant and

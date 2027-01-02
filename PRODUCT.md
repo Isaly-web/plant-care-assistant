@@ -45,7 +45,7 @@ It tells you what your own plants need right now, based on species, care history
 ## Evidence on Hand
 
 - Example data for a new account: `src/services/demoData.ts` (seven plants, care history and a harvest).
-- App icons: `public/icons/`.
+- App icons: `public/icon.svg` and `public/icon-*.png`.
 - The repository holds no testimonials, user numbers, press or case studies. Do not invent any.
 
 ## Product Principles

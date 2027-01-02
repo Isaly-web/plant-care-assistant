@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { robotsHeaderFor } from "./lib/seo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,12 +45,38 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Isaly App Foundation: signed-in pages, /auth, API routes and preview deployments are noindex.
+function withRobotsHeader(request: Request, response: Response): Response {
+  let value: string | null = null;
+  try {
+    value = robotsHeaderFor(new URL(request.url));
+  } catch {
+    return response;
+  }
+  if (!value || response.headers.has("X-Robots-Tag")) return response;
+  try {
+    response.headers.set("X-Robots-Tag", value);
+    return response;
+  } catch {
+    // Immutable headers (e.g. a passed-through fetch response): copy them.
+    const headers = new Headers(response.headers);
+    headers.set("X-Robots-Tag", value);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const response = await normalizeCatastrophicSsrResponse(
+        await handler.fetch(request, env, ctx),
+      );
+      return withRobotsHeader(request, response);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

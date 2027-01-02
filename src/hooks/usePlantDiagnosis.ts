@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
 import { queryKeys } from "./queries";
+import { AI_USAGE_KEY } from "./useMyAiUsage";
 import {
   acknowledgePlantDiagnosis,
   discardPlantDiagnosis,
@@ -14,12 +15,15 @@ import {
  * the identification page's error handling. */
 export function useDiagnosePlant() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const mutation = useMutation<
     DiagnosePlantOutcome,
     Error,
     { plantId: string; file: File; symptomDescription: string | null }
   >({
     mutationFn: (vars) => diagnosePlant(user!.id, vars.plantId, vars.file, vars.symptomDescription),
+    // The numbers shown next to the button follow.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: AI_USAGE_KEY }),
   });
   return {
     diagnosePlant: mutation.mutateAsync,

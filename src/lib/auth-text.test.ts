@@ -40,7 +40,7 @@ describe("safeRedirectPath", () => {
       "/logga-in",
       42,
     ]) {
-      expect(safeRedirectPath(value), String(value)).toBe("/");
+      expect(safeRedirectPath(value), String(value)).toBe("/idag");
     }
   });
 });

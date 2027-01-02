@@ -4,9 +4,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     storage: { from: vi.fn() },
     from: vi.fn(),
-    functions: { invoke: vi.fn() },
   },
 }));
+
+vi.mock("@/lib/ai-api", () => ({ postAi: vi.fn() }));
 
 vi.mock("@/lib/imageProcessing", () => ({
   validateImageFile: vi.fn(),
@@ -15,6 +16,7 @@ vi.mock("@/lib/imageProcessing", () => ({
 }));
 
 import { supabase } from "@/integrations/supabase/client";
+import { postAi } from "@/lib/ai-api";
 import { compressImage, validateImageFile } from "@/lib/imageProcessing";
 import {
   acknowledgePlantDiagnosis,
@@ -64,10 +66,7 @@ describe("diagnosePlant", () => {
       alternatives: [],
       observations: ["Kladdiga blad."],
     };
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: aiResult,
-      error: null,
-    } as never);
+    vi.mocked(postAi).mockResolvedValue({ ok: true, status: 200, data: aiResult });
 
     const outcome = await diagnosePlant("user-1", "plant-1", fakeFile(), "  Kladdiga blad  ");
 
@@ -82,10 +81,7 @@ describe("diagnosePlant", () => {
         symptom_description: "Kladdiga blad",
       }),
     );
-    expect(supabase.functions.invoke).toHaveBeenCalledWith(
-      "diagnose-plant",
-      expect.objectContaining({ body: { diagnosisId: outcome.diagnosisId } }),
-    );
+    expect(postAi).toHaveBeenCalledWith("diagnose-plant", { diagnosisId: outcome.diagnosisId });
   });
 
   it("stores a null symptom_description when none was given", async () => {
@@ -96,17 +92,18 @@ describe("diagnosePlant", () => {
     } as never);
     const insert = vi.fn().mockResolvedValue({ error: null });
     vi.mocked(supabase.from).mockReturnValue({ insert } as never);
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
+    vi.mocked(postAi).mockResolvedValue({
+      ok: true,
+      status: 200,
       data: { diagnosis: {}, alternatives: [], observations: [] },
-      error: null,
-    } as never);
+    });
 
     await diagnosePlant("user-1", "plant-1", fakeFile(), "   ");
 
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ symptom_description: null }));
   });
 
-  it("surfaces the edge function's error message for a failed diagnosis", async () => {
+  it("surfaces the AI route's error message for a failed diagnosis", async () => {
     vi.mocked(validateImageFile).mockReturnValue(null);
     vi.mocked(compressImage).mockResolvedValue({ blob: new Blob(["x"]), width: 10, height: 10 });
     vi.mocked(supabase.storage.from).mockReturnValue({
@@ -116,13 +113,8 @@ describe("diagnosePlant", () => {
       insert: vi.fn().mockResolvedValue({ error: null }),
     } as never);
 
-    const response = new Response(JSON.stringify({ error: "Växten hittades inte." }), {
-      status: 404,
-    });
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: null,
-      error: { context: response },
-    } as never);
+    const failure = { ok: false as const, status: 404, body: { error: "Växten hittades inte." } };
+    vi.mocked(postAi).mockResolvedValue(failure);
 
     await expect(diagnosePlant("user-1", "plant-1", fakeFile(), null)).rejects.toThrow(
       "Växten hittades inte.",
@@ -151,10 +143,7 @@ describe("diagnosePlant", () => {
       alternatives: [],
       observations: [],
     };
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: aiResult,
-      error: null,
-    } as never);
+    vi.mocked(postAi).mockResolvedValue({ ok: true, status: 200, data: aiResult });
 
     const outcome = await diagnosePlant("user-1", "plant-1", fakeFile(), null);
     expect(outcome.result.diagnosis.issueType).toBe("healthy");
@@ -173,11 +162,11 @@ describe("diagnosePlant", () => {
     const assertion = expect(promise).rejects.toMatchObject({
       message: "Det tog för lång tid att analysera bilden. Försök igen.",
     });
-    await vi.advanceTimersByTimeAsync(45_000);
+    await vi.advanceTimersByTimeAsync(75_000);
     await assertion;
 
     expect(supabase.storage.from).not.toHaveBeenCalled();
-    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(postAi).not.toHaveBeenCalled();
   });
 });
 
