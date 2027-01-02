@@ -98,12 +98,10 @@ const sections: LegalSection[] = [
           Google (Gemini API): foton du laddar upp (nedskalade, utan EXIF-metadata som plats) samt
           växtens namn och art, inomhus/utomhus och din egen beskrivning av symptom skickas dit när
           du ber om växtidentifiering eller växtdiagnos. Skriv inte personuppgifter i
-          symptombeskrivningen.{" "}
-          <Todo>
-            UNDER BETAN ANVÄNDS GOOGLES GRATIS GEMINI-NIVÅ: BEKRÄFTA MOT GOOGLES ORIGINALVILLKOR OM
-            INNEHÅLL FÅR ANVÄNDAS FÖR PRODUKTFÖRBÄTTRING OCH GRANSKAS AV MÄNNISKOR, OCH TA STÄLLNING
-            TILL OM ANVÄNDARNA SKA INFORMERAS. GDPR-BEDÖMNING – JURIDISK GRANSKNING KRÄVS
-          </Todo>
+          symptombeskrivningen. Vi använder Googles betalda Gemini-tjänst, inte gratisnivån. Enligt
+          Googles villkor för den används innehållet inte för att förbättra Googles produkter.
+          Google sparar det under en begränsad tid, bara för att upptäcka och förhindra missbruk och
+          när lagen kräver det.
         </li>
         <li>Isaly Feedback Hub (mottagning av feedback du skickar).</li>
         <li>

@@ -24,24 +24,27 @@ export function resolveAiPlan(): AiPlan | null {
   return "beta";
 }
 
-/** Every feature's allowance per user and month during the beta. The Foundation sets no
- * number ("Setting and changing the numbers": start from the cost per call), so this is the level
- * Isaly approved for a photo analysis on Isaly Food's free plan, about one a day, at roughly 6 öre
- * each. Check it against real use (docs/ai-cost-check.sql). This is the only place to change it. */
-const BETA_MONTHLY_LIMIT = 30;
-
-/** Successful AI calls per user, feature and calendar month. 0 means "not in the plan". */
+/**
+ * Successful AI calls per user, feature and calendar month. 0 means "not in the plan". This is the
+ * only place to change them.
+ *
+ * The Foundation sets no numbers, so Isaly decided (2027-01-02) to follow Coop Chronicle's level for
+ * people who do not pay ("trial" in its src/lib/plan.ts): 20 photo identifications (egg_identify
+ * there) and 5 photo health checks (health_check there, a diagnosis here). A call costs about 9 öre,
+ * so one user costs at most about 2 kr a month. Check against real use: docs/ai-cost-check.sql.
+ */
 export const AI_MONTHLY_LIMITS: Record<AiPlan, Record<AiFeature, number>> = {
-  beta: { plant_identification: BETA_MONTHLY_LIMIT, plant_diagnosis: BETA_MONTHLY_LIMIT },
+  beta: { plant_identification: 20, plant_diagnosis: 5 },
 };
 
 /**
  * App-wide budget: requests sent to the AI provider for all users together in one calendar month.
  * Failed calls and resends count here, because they can cost money, though they never count against
- * a user's allowance. Changed per environment with AI_GLOBAL_MONTHLY_CALL_LIMIT. 300 is about 18 kr a
- * month at 6 öre a call, which fits beside Isaly Food's 500 in the shared Google budget of 50 kr.
+ * a user's allowance. Changed per environment with AI_GLOBAL_MONTHLY_CALL_LIMIT. 200 is about 18 kr a
+ * month at 9 öre a call (measured on a real photo 2027-01-02), which leaves room for the other Isaly
+ * apps in the shared Google budget of 50 kr. It covers 8 users who use up their whole allowance.
  */
-export const AI_GLOBAL_MONTHLY_CALL_LIMIT_DEFAULT = 300;
+export const AI_GLOBAL_MONTHLY_CALL_LIMIT_DEFAULT = 200;
 
 export function aiMonthlyLimit(feature: AiFeature, plan: AiPlan): number {
   return AI_MONTHLY_LIMITS[plan][feature];
