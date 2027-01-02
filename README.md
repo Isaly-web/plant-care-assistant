@@ -175,21 +175,17 @@ Webbläsaren → privat Storage-bucket
 - **Databastestet:** `scripts/db/verify-ai-usage.sh` kör migrationen mot en tom lokal Postgres.
   Återställning: [`docs/ai-usage-ledger-rollback.sql`](docs/ai-usage-ledger-rollback.sql).
 
-- **Beta på Googles gratisnivå.** Beslut (Isaly): appen är en MVP i beta utan betalfunktion och
-  kör därför bara på Googles gratisnivå. Håll fakturering avstängd på nyckelns projekt
-  (kontrollera i Google AI Studio, repot visar det inte). Gratiskvoten är då också ett tak för
-  kostnaden. Avvägning: appen skickar användarfoton och fritext om symptom till Google, och
-  Googles villkor för gratisnivån kan tillåta att inskickat innehåll används för att förbättra
-  Googles produkter och granskas av människor (**inte verifierat mot originalvillkoren**,
-  <https://ai.google.dev/gemini-api/terms>). Beslutet ska tas om före öppen lansering eller
-  betalfunktioner (projekt med fakturering, ej Contributor Tier).
+- **Googles betalda nivå.** Fakturering är på för nyckelns projekt (bekräftat av Isaly 2027-01-02;
+  repot visar det inte). Integritetspolicyn säger därför att Google inte använder innehållet för att
+  förbättra sina produkter (<https://ai.google.dev/gemini-api/terms>). Stängs faktureringen av, eller
+  byts nyckeln mot en på gratisnivån, stämmer policyn inte längre och måste ändras samtidigt.
 - **Vad som skickas till Gemini:** ett foto (nedskalat till max 1568 px och omkodat som JPEG i
   webbläsaren, vilket tar bort EXIF/GPS), växtens namn/art, inomhus/utomhus och användarens
   egen symptombeskrivning (diagnos). Inget användar-id, ingen plats och inga andra uppgifter.
   Fel från Google loggas bara som statuskod, aldrig svarskroppen.
 - **Kostnadsskydd:** gränserna ovan, bildstorlek högst 8 MB och ett tak för svarets längd.
-  Gratiskvoten är det yttre taket. Om fakturering aktiveras behövs en budget med larm i Google
-  Cloud. Ett budgetlarm är en avisering, **inte en hård spärr**.
+  Eftersom fakturering är på behövs en budget med larm i Google Cloud. Ett budgetlarm är en
+  avisering, **inte en hård spärr**: det är taket för hela appen som stoppar anropen.
 
 ## AI-växtidentifiering
 
