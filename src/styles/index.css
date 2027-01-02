@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Agent tooling, not app code: keep its example class names out of the shipped CSS. */
+@source not "../../.claude";
+
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", "Georgia", serif;
