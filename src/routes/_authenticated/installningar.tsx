@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
+import { LoadGate } from "@/components/ui/load-gate";
+import { combineLoads } from "@/lib/load-state";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useNotificationsQuery } from "@/hooks/queries";
@@ -95,21 +97,23 @@ function SettingsPage() {
         <p className="mb-3 text-sm text-[var(--color-ink-muted)]">
           Push-notiser är förberedda men inte aktiverade ännu. Här är notishistoriken.
         </p>
-        {(notificationsQuery.data ?? []).length === 0 ? (
-          <p className="text-sm text-[var(--color-ink-muted)]">Inga notiser ännu.</p>
-        ) : (
-          <div className="space-y-2">
-            {notificationsQuery.data!.map((n) => (
-              <Card key={n.id} className="p-3">
-                <p className="text-sm font-medium">{n.title}</p>
-                <p className="text-sm text-[var(--color-ink-muted)]">{n.message}</p>
-                <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                  {formatRelativePast(n.createdAt)}
-                </p>
-              </Card>
-            ))}
-          </div>
-        )}
+        <LoadGate load={combineLoads(notificationsQuery)} what="dina notiser">
+          {(notificationsQuery.data ?? []).length === 0 ? (
+            <p className="text-sm text-[var(--color-ink-muted)]">Inga notiser ännu.</p>
+          ) : (
+            <div className="space-y-2">
+              {notificationsQuery.data!.map((n) => (
+                <Card key={n.id} className="p-3">
+                  <p className="text-sm font-medium">{n.title}</p>
+                  <p className="text-sm text-[var(--color-ink-muted)]">{n.message}</p>
+                  <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                    {formatRelativePast(n.createdAt)}
+                  </p>
+                </Card>
+              ))}
+            </div>
+          )}
+        </LoadGate>
       </section>
 
       <nav aria-label="Mer" className="space-y-3">

@@ -3,7 +3,8 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { ChevronLeft } from "lucide-react";
 import { HelpHint } from "@/components/help/HelpHint";
 import { PageHeader } from "@/components/layout/AppLayout";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadGate } from "@/components/ui/load-gate";
+import { PlantNotFound } from "@/components/plants/PlantNotFound";
 import { DiagnoseCapture } from "@/components/plants/DiagnoseCapture";
 import { DiagnosisResult } from "@/components/plants/DiagnosisResult";
 import { usePlantWithSpecies } from "@/hooks/queries";
@@ -23,7 +24,7 @@ function DiagnosePlantPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const router = useRouter();
-  const { plant, isLoading } = usePlantWithSpecies(id);
+  const { plant, load } = usePlantWithSpecies(id);
   const { diagnosePlant, isDiagnosing, reset } = useDiagnosePlant();
   const { discardDiagnosis } = useDiscardPlantDiagnosis();
   const { acknowledgeDiagnosis, isAcknowledging } = useAcknowledgePlantDiagnosis(id);
@@ -69,11 +70,11 @@ function DiagnosePlantPage() {
     backToPlant();
   }
 
-  if (isLoading || !plant) {
+  if (load.isFailed || load.isLoading || !plant) {
     return (
-      <div className="flex justify-center py-16">
-        <Spinner />
-      </div>
+      <LoadGate load={load} what="växten">
+        <PlantNotFound />
+      </LoadGate>
     );
   }
 

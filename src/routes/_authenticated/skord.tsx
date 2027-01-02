@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadGate } from "@/components/ui/load-gate";
+import { combineLoads, mergeLoads } from "@/lib/load-state";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HarvestFormDialog } from "@/components/harvest/HarvestFormDialog";
 import { usePlantsWithSpecies, useAllHarvestsQuery } from "@/hooks/queries";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/skord")({
 });
 
 function HarvestPage() {
-  const { data: plants, isLoading: plantsLoading } = usePlantsWithSpecies();
+  const { data: plants, load: plantsLoad } = usePlantsWithSpecies();
   const harvestsQuery = useAllHarvestsQuery();
 
   const plantById = useMemo(() => new Map(plants.map((p) => [p.id, p])), [plants]);
@@ -29,21 +30,17 @@ function HarvestPage() {
     [plants],
   );
 
-  const isLoading = plantsLoading || harvestsQuery.isLoading;
+  const load = mergeLoads(plantsLoad, combineLoads(harvestsQuery));
 
   return (
     <div>
       <PageHeader
         title="Skörd"
         subtitle="Håll koll på vad som är på gång och vad du redan skördat"
-        action={<HarvestFormDialog plants={plants} />}
+        action={!plantsLoad.isFailed && <HarvestFormDialog plants={plants} />}
       />
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner />
-        </div>
-      ) : (
+      <LoadGate load={load} what="dina skördar">
         <div className="space-y-8">
           {upcoming.length > 0 && (
             <section>
@@ -114,7 +111,7 @@ function HarvestPage() {
             )}
           </section>
         </div>
-      )}
+      </LoadGate>
     </div>
   );
 }

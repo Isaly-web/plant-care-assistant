@@ -5,6 +5,8 @@ import { ChevronLeft, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { PlantForm, type PlantFormValues } from "@/components/plants/PlantForm";
+import { LoadError } from "@/components/ui/load-gate";
+import { combineLoads } from "@/lib/load-state";
 import { Button } from "@/components/ui/button";
 import { useSpeciesQuery } from "@/hooks/queries";
 import { useCreatePlant } from "@/hooks/mutations";
@@ -36,7 +38,9 @@ function AddPlantPage() {
   const navigate = useNavigate();
   const router = useRouter();
   const { user } = useAuth();
-  const { data: species } = useSpeciesQuery();
+  const speciesQuery = useSpeciesQuery();
+  const species = speciesQuery.data;
+  const speciesLoad = combineLoads(speciesQuery);
   const createPlant = useCreatePlant();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
@@ -136,6 +140,15 @@ function AddPlantPage() {
         <p className="mb-4 -mt-3 text-sm text-[var(--color-ink-muted)]">
           Föreslaget av AI utifrån ditt foto — ändra gärna om det inte stämmer.
         </p>
+      )}
+      {speciesLoad.isFailed && (
+        <div className="mb-5">
+          <LoadError
+            what="listan med växttyper"
+            hint="Utan växttyp får växten inga automatiska rekommendationer."
+            onRetry={speciesLoad.retry}
+          />
+        </div>
       )}
       <PlantForm
         species={species ?? []}

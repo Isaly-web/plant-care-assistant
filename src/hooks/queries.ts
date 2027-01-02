@@ -7,6 +7,7 @@ import { fetchLatestWeatherByLocation } from "@/services/weatherSnapshotService"
 import { fetchNotifications } from "@/services/notificationService";
 import { fetchPlantDiagnoses } from "@/services/plantDiagnosisService";
 import type { PlantWithSpecies } from "@/types/domain";
+import { combineLoads, type LoadState } from "@/lib/load-state";
 import { useMemo } from "react";
 
 export const queryKeys = {
@@ -34,7 +35,7 @@ export function usePlantsQuery() {
 }
 
 /** Plants merged with their species defaults — what the rule engine and UI consume. */
-export function usePlantsWithSpecies(): { data: PlantWithSpecies[]; isLoading: boolean } {
+export function usePlantsWithSpecies(): { data: PlantWithSpecies[]; load: LoadState } {
   const plantsQuery = usePlantsQuery();
   const speciesQuery = useSpeciesQuery();
 
@@ -49,13 +50,24 @@ export function usePlantsWithSpecies(): { data: PlantWithSpecies[]; isLoading: b
     );
   }, [plantsQuery.data, speciesQuery.data]);
 
-  return { data, isLoading: plantsQuery.isLoading || speciesQuery.isLoading };
+  // Species count as required: without them every plant would look like it needs no care.
+  return { data, load: combineLoads(plantsQuery, speciesQuery) };
+}
+
+export function useIsRefreshingPlants(): boolean {
+  return usePlantsQuery().isFetching;
+}
+
+/** A plant that was just added is missing from the cached list until the list is refreshed. */
+export function waitForPlant(load: LoadState, found: boolean, isRefreshing: boolean): LoadState {
+  return { ...load, isLoading: load.isLoading || (!load.isFailed && !found && isRefreshing) };
 }
 
 export function usePlantWithSpecies(plantId: string | undefined) {
-  const { data, isLoading } = usePlantsWithSpecies();
+  const { data, load } = usePlantsWithSpecies();
+  const isRefreshing = useIsRefreshingPlants();
   const plant = useMemo(() => data.find((p) => p.id === plantId) ?? null, [data, plantId]);
-  return { plant, isLoading };
+  return { plant, load: waitForPlant(load, !!plant, isRefreshing) };
 }
 
 export function useAllCareTasksQuery() {

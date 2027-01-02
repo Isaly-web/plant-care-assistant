@@ -3,7 +3,8 @@ import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { ChevronLeft } from "lucide-react";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { PlantForm, type PlantFormValues } from "@/components/plants/PlantForm";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadGate } from "@/components/ui/load-gate";
+import { PlantNotFound } from "@/components/plants/PlantNotFound";
 import { useSpeciesQuery, usePlantWithSpecies } from "@/hooks/queries";
 import { useUpdatePlant } from "@/hooks/mutations";
 
@@ -16,7 +17,7 @@ function EditPlantPage() {
   const navigate = useNavigate();
   const router = useRouter();
   const { data: species } = useSpeciesQuery();
-  const { plant, isLoading } = usePlantWithSpecies(id);
+  const { plant, load } = usePlantWithSpecies(id);
   const updatePlant = useUpdatePlant();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [initialized, setInitialized] = useState(false);
@@ -26,11 +27,11 @@ function EditPlantPage() {
     setInitialized(true);
   }
 
-  if (isLoading || !plant) {
+  if (load.isFailed || load.isLoading || !plant) {
     return (
-      <div className="flex justify-center py-16">
-        <Spinner />
-      </div>
+      <LoadGate load={load} what="växten">
+        <PlantNotFound />
+      </LoadGate>
     );
   }
 

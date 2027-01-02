@@ -4,13 +4,18 @@ import { ChevronLeft, Pencil, Stethoscope, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadGate } from "@/components/ui/load-gate";
+import { PlantNotFound } from "@/components/plants/PlantNotFound";
+import { FrostAdviceNotice } from "@/components/plants/FrostAdviceNotice";
+import { combineLoads } from "@/lib/load-state";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HarvestFormDialog } from "@/components/harvest/HarvestFormDialog";
 import { CareAdviceCard } from "@/components/plants/CareAdviceCard";
 import { usePlantBoard } from "@/hooks/usePlantBoard";
-import { usePlantsWithSpecies } from "@/hooks/queries";
 import {
+  useIsRefreshingPlants,
+  usePlantsWithSpecies,
+  waitForPlant,
   useCareTasksForPlantQuery,
   useHarvestsForPlantQuery,
   usePlantDiagnosesQuery,
@@ -35,7 +40,7 @@ function PlantDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const router = useRouter();
-  const { entries, isLoading: boardLoading } = usePlantBoard();
+  const { entries, load: boardLoad } = usePlantBoard();
   const { data: allPlants } = usePlantsWithSpecies();
   const careTasksQuery = useCareTasksForPlantQuery(id);
   const harvestsQuery = useHarvestsForPlantQuery(id);
@@ -44,6 +49,9 @@ function PlantDetailPage() {
   const logCompleted = useLogCompletedTask();
 
   const entry = entries.find((e) => e.plant.id === id);
+  const load = waitForPlant(boardLoad, !!entry, useIsRefreshingPlants());
+  const careTasksLoad = combineLoads(careTasksQuery);
+  const historyLoad = combineLoads(careTasksQuery, harvestsQuery);
   const careTasks = useMemo(() => careTasksQuery.data ?? [], [careTasksQuery.data]);
   const lastDoneByType = useMemo(() => latestCompletedByType(careTasks), [careTasks]);
   const careRows = entry ? buildCareRows(entry.plant, lastDoneByType, todayDateOnly()) : [];
@@ -62,11 +70,11 @@ function PlantDetailPage() {
     return [...fromTasks, ...fromHarvests].sort((a, b) => (a.date < b.date ? 1 : -1));
   }, [careTasks, harvestsQuery.data]);
 
-  if (boardLoading || !entry) {
+  if (load.isFailed || load.isLoading || !entry) {
     return (
-      <div className="flex justify-center py-16">
-        <Spinner />
-      </div>
+      <LoadGate load={load} what="växten">
+        <PlantNotFound />
+      </LoadGate>
     );
   }
 
@@ -144,6 +152,7 @@ function PlantDetailPage() {
 
       <section className="mb-5">
         <h2 className="mb-2 font-display text-lg font-semibold">Nästa åtgärd</h2>
+        {entry.frostAdviceMissing && <FrostAdviceNotice />}
         {actions.length === 0 ? (
           <Card className="p-4 text-sm text-[var(--color-ink-muted)]">
             🟢 Inget att göra just nu.
@@ -172,56 +181,62 @@ function PlantDetailPage() {
 
         <TabsContent value="skotsel" className="space-y-2">
           <CareAdviceCard plant={plant} today={todayDateOnly()} />
-          {careRows.map((row) => (
-            <Card key={row.taskType} className="flex items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-medium">{row.label}</p>
-                <p className="text-xs text-[var(--color-ink-muted)]">
-                  Senast: {row.lastDone ? formatFriendlyDate(row.lastDone) : "Aldrig registrerad"}
-                  {row.nextRecommended && <> · Nästa: {row.nextRecommended}</>}
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={logCompleted.isPending}
-                onClick={() =>
-                  logCompleted.mutate({
-                    plantId: plant.id,
-                    taskType: row.taskType,
-                    title: row.label,
-                    source: "manual",
-                  })
-                }
-              >
-                Klar
-              </Button>
-            </Card>
-          ))}
+          <LoadGate load={careTasksLoad} what="växtens skötsel">
+            {careRows.map((row) => (
+              <Card key={row.taskType} className="flex items-center justify-between gap-3 p-4">
+                <div className="min-w-0">
+                  <p className="font-medium">{row.label}</p>
+                  <p className="text-xs text-[var(--color-ink-muted)]">
+                    Senast: {row.lastDone ? formatFriendlyDate(row.lastDone) : "Aldrig registrerad"}
+                    {row.nextRecommended && <> · Nästa: {row.nextRecommended}</>}
+                  </p>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={logCompleted.isPending}
+                  onClick={() =>
+                    logCompleted.mutate({
+                      plantId: plant.id,
+                      taskType: row.taskType,
+                      title: row.label,
+                      source: "manual",
+                    })
+                  }
+                >
+                  Klar
+                </Button>
+              </Card>
+            ))}
+          </LoadGate>
         </TabsContent>
 
         <TabsContent value="skord" className="space-y-3">
           <HarvestFormDialog plants={allPlants} fixedPlantId={plant.id} />
-          {(harvestsQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-[var(--color-ink-muted)]">Inga skördar registrerade ännu.</p>
-          ) : (
-            <div className="space-y-2">
-              {harvestsQuery.data!.map((h) => (
-                <Card key={h.id} className="p-4">
-                  <p className="font-medium">
-                    {formatFullDate(h.harvestDate)}
-                    {h.cropName ? ` · ${h.cropName}` : ""}
-                  </p>
-                  {h.quantity && (
-                    <p className="text-sm text-[var(--color-ink-muted)]">
-                      {h.quantity} {h.unit ?? ""}
+          <LoadGate load={combineLoads(harvestsQuery)} what="växtens skördar">
+            {(harvestsQuery.data ?? []).length === 0 ? (
+              <p className="text-sm text-[var(--color-ink-muted)]">
+                Inga skördar registrerade ännu.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {harvestsQuery.data!.map((h) => (
+                  <Card key={h.id} className="p-4">
+                    <p className="font-medium">
+                      {formatFullDate(h.harvestDate)}
+                      {h.cropName ? ` · ${h.cropName}` : ""}
                     </p>
-                  )}
-                  {h.notes && <p className="mt-1 text-sm text-[var(--color-ink)]">{h.notes}</p>}
-                </Card>
-              ))}
-            </div>
-          )}
+                    {h.quantity && (
+                      <p className="text-sm text-[var(--color-ink-muted)]">
+                        {h.quantity} {h.unit ?? ""}
+                      </p>
+                    )}
+                    {h.notes && <p className="mt-1 text-sm text-[var(--color-ink)]">{h.notes}</p>}
+                  </Card>
+                ))}
+              </div>
+            )}
+          </LoadGate>
         </TabsContent>
 
         <TabsContent value="diagnos" className="space-y-2">
@@ -230,58 +245,62 @@ function PlantDetailPage() {
               <Stethoscope className="h-3.5 w-3.5" /> Ny diagnos
             </Button>
           </Link>
-          {(diagnosesQuery.data ?? []).length === 0 ? (
-            <p className="text-sm text-[var(--color-ink-muted)]">Inga sparade diagnoser ännu.</p>
-          ) : (
-            diagnosesQuery.data!.map((d) => (
-              <Card key={d.id} className="p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium">
-                    {d.ai && ISSUE_TYPE_EMOJI[d.ai.diagnosis.issueType]} {d.ai?.diagnosis.name}
+          <LoadGate load={combineLoads(diagnosesQuery)} what="växtens diagnoser">
+            {(diagnosesQuery.data ?? []).length === 0 ? (
+              <p className="text-sm text-[var(--color-ink-muted)]">Inga sparade diagnoser ännu.</p>
+            ) : (
+              diagnosesQuery.data!.map((d) => (
+                <Card key={d.id} className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium">
+                      {d.ai && ISSUE_TYPE_EMOJI[d.ai.diagnosis.issueType]} {d.ai?.diagnosis.name}
+                    </p>
+                    {d.ai?.diagnosis.severity && (
+                      <span className="shrink-0 text-xs text-[var(--color-ink-muted)]">
+                        {severityDot(d.ai.diagnosis.severity)}{" "}
+                        {SEVERITY_LABELS[d.ai.diagnosis.severity]}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[var(--color-ink-muted)]">
+                    {formatFriendlyDate(d.createdAt.slice(0, 10))}
+                    {d.ai && ` · ${ISSUE_TYPE_LABELS[d.ai.diagnosis.issueType]}`}
                   </p>
-                  {d.ai?.diagnosis.severity && (
-                    <span className="shrink-0 text-xs text-[var(--color-ink-muted)]">
-                      {severityDot(d.ai.diagnosis.severity)}{" "}
-                      {SEVERITY_LABELS[d.ai.diagnosis.severity]}
-                    </span>
+                  {d.ai?.diagnosis.description && (
+                    <p className="mt-1 text-sm text-[var(--color-ink)]">
+                      {d.ai.diagnosis.description}
+                    </p>
                   )}
-                </div>
-                <p className="text-xs text-[var(--color-ink-muted)]">
-                  {formatFriendlyDate(d.createdAt.slice(0, 10))}
-                  {d.ai && ` · ${ISSUE_TYPE_LABELS[d.ai.diagnosis.issueType]}`}
-                </p>
-                {d.ai?.diagnosis.description && (
-                  <p className="mt-1 text-sm text-[var(--color-ink)]">
-                    {d.ai.diagnosis.description}
-                  </p>
-                )}
-              </Card>
-            ))
-          )}
+                </Card>
+              ))
+            )}
+          </LoadGate>
         </TabsContent>
 
         <TabsContent value="historik" className="space-y-2">
-          {historyItems.length === 0 ? (
-            <p className="text-sm text-[var(--color-ink-muted)]">Ingen historik ännu.</p>
-          ) : (
-            historyItems.map((item, i) => (
-              <div
-                key={i}
-                className="flex items-baseline gap-3 border-b border-[var(--color-border)] py-2 text-sm last:border-0"
-              >
-                <span className="w-16 shrink-0 text-[var(--color-ink-muted)]">
-                  {formatFriendlyDate(item.date)}
-                </span>
-                <span
-                  className="text-[var(--color-ink-muted)]"
-                  title={formatRelativePast(item.date)}
+          <LoadGate load={historyLoad} what="växtens historik">
+            {historyItems.length === 0 ? (
+              <p className="text-sm text-[var(--color-ink-muted)]">Ingen historik ännu.</p>
+            ) : (
+              historyItems.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-baseline gap-3 border-b border-[var(--color-border)] py-2 text-sm last:border-0"
                 >
-                  –
-                </span>
-                <span>{item.label}</span>
-              </div>
-            ))
-          )}
+                  <span className="w-16 shrink-0 text-[var(--color-ink-muted)]">
+                    {formatFriendlyDate(item.date)}
+                  </span>
+                  <span
+                    className="text-[var(--color-ink-muted)]"
+                    title={formatRelativePast(item.date)}
+                  >
+                    –
+                  </span>
+                  <span>{item.label}</span>
+                </div>
+              ))
+            )}
+          </LoadGate>
         </TabsContent>
       </Tabs>
     </div>
