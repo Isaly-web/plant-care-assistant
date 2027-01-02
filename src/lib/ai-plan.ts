@@ -24,9 +24,11 @@ export function resolveAiPlan(): AiPlan | null {
   return "beta";
 }
 
-/** Every feature's allowance per user and month during the beta. PROVISIONAL: a default picked when
- * the limits were built, not yet confirmed by Isaly. This is the only place to change it. */
-const BETA_MONTHLY_LIMIT = 100;
+/** Every feature's allowance per user and month during the beta. The Foundation sets no
+ * number ("Setting and changing the numbers": start from the cost per call), so this is the level
+ * Isaly approved for a photo analysis on Isaly Food's free plan, about one a day, at roughly 6 öre
+ * each. Check it against real use (docs/ai-cost-check.sql). This is the only place to change it. */
+const BETA_MONTHLY_LIMIT = 30;
 
 /** Successful AI calls per user, feature and calendar month. 0 means "not in the plan". */
 export const AI_MONTHLY_LIMITS: Record<AiPlan, Record<AiFeature, number>> = {
@@ -36,9 +38,10 @@ export const AI_MONTHLY_LIMITS: Record<AiPlan, Record<AiFeature, number>> = {
 /**
  * App-wide budget: requests sent to the AI provider for all users together in one calendar month.
  * Failed calls and resends count here, because they can cost money, though they never count against
- * a user's allowance. Changed per environment with AI_GLOBAL_MONTHLY_CALL_LIMIT. PROVISIONAL.
+ * a user's allowance. Changed per environment with AI_GLOBAL_MONTHLY_CALL_LIMIT. 300 is about 18 kr a
+ * month at 6 öre a call, which fits beside Isaly Food's 500 in the shared Google budget of 50 kr.
  */
-export const AI_GLOBAL_MONTHLY_CALL_LIMIT_DEFAULT = 2000;
+export const AI_GLOBAL_MONTHLY_CALL_LIMIT_DEFAULT = 300;
 
 export function aiMonthlyLimit(feature: AiFeature, plan: AiPlan): number {
   return AI_MONTHLY_LIMITS[plan][feature];

@@ -134,7 +134,8 @@ describe("reserveAiCall", () => {
   });
 
   it("answers limit reached with the reset date when the allowance is used up", async () => {
-    const { admin } = fakeAdmin({ result: "used_up", used: 100, limit: 100 });
+    const limit = AI_MONTHLY_LIMITS.beta.plant_identification;
+    const { admin } = fakeAdmin({ result: "used_up", used: limit, limit });
     const now = new Date("2026-12-11T10:00:00Z");
     const r = await reserveAiCall(admin, { userId: USER, feature: "plant_identification", now });
     expect(r.ok).toBe(false);
@@ -143,8 +144,8 @@ describe("reserveAiCall", () => {
     expect(r.body).toMatchObject({
       code: "ai_limit_reached",
       counted: false,
-      used: 100,
-      limit: 100,
+      used: limit,
+      limit,
       resetsAt: "2027-01-01T00:00:00.000Z",
     });
     expect(r.body.error).toContain("De fylls på 1 januari. Inget har räknats");
