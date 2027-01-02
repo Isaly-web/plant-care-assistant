@@ -291,14 +291,14 @@ export const HELP_CATEGORIES: HelpCategory[] = [
           ol(
             "Öppna Inställningar.",
             "Välj Radera mina uppgifter längre ner på sidan.",
-            "Bekräfta med Radera allt.",
+            "Skriv RADERA i rutan och tryck på Radera allt.",
           ),
           p(
-            "Växter, skötsel, skördar, diagnoser, AI-användning och foton tas bort direkt. Det går inte att ångra.",
+            "Växter, skötsel, skördar, diagnoser, AI-användning och foton tas bort direkt. Det går inte att ångra. Du loggas ut från den här enheten.",
           ),
           callout(
             "info",
-            `Ditt Isaly-konto delas med andra Isaly-appar och finns kvar. Vill du ta bort det helt mejlar du ${SUPPORT_EMAIL}.`,
+            `Ditt Isaly-konto delas med andra Isaly-appar och finns kvar. Feedback du har skickat och användningsstatistik sparas separat och tas inte heller bort. Vill du ta bort hela kontot mejlar du ${SUPPORT_EMAIL}.`,
           ),
         ],
       },

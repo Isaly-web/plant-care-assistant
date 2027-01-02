@@ -1,8 +1,10 @@
 # Retention of uploaded files (backlog B3)
 
-Plant photos (buckets `plant-care-photos`, `plant-diagnosis-photos`, `plant-identification-photos`) are kept until the user deletes them or the account is deleted,
-and are removed automatically after 12 months of inactivity. **The period must be confirmed by a
-lawyer** (and whether a warning e-mail is required) — it is marked `<Todo>` on `/privacy`.
+Plant photos (buckets `plant-care-photos`, `plant-diagnosis-photos`, `plant-identification-photos`)
+are kept until the user deletes them or deletes their data. The function below removes them after 12
+months of inactivity, but it does not run yet, so `/privacy` does not promise it. **When it is
+scheduled, add the shared sentence from LEGAL-TEXTS.md to `/privacy` in the same change**: "Foton tas
+bort automatiskt efter 12 månaders inaktivitet."
 
 - Edge function `purge-inactive-files` (`supabase/functions/purge-inactive-files/`): service-role
   bearer only. Body `{"dryRun": true}` only reports counts.
