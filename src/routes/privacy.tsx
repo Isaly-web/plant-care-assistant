@@ -5,7 +5,8 @@ import { publicHead } from "@/lib/seo";
 
 // Content reflects what the repository actually does. Anything Isaly must decide or confirm is
 // marked with <Todo>. Do not remove a TODO without a legal/business decision behind the
-// replacement text. List only subprocessors the code actually uses.
+// replacement text. Shared wording comes from LEGAL-TEXTS.md in Isaly-web/isaly-app-foundation: change
+// it there first, then here, with a new "last updated" date. List only subprocessors the code actually uses.
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -61,12 +62,11 @@ const sections: LegalSection[] = [
         <li>
           Användningsstatistik: vilka delar av appen du använder, till exempel att du besökt
           startsidan, skapat konto, loggat in eller lagt till din första växt. Händelserna kopplas
-          till ett slumpmässigt anonymt id som sparas i din webbläsare (localStorage), ett
-          sessions-id och, när du är inloggad, ditt användar-id i appen. Vi sparar också enhetstyp,
-          webbläsare, operativsystem, språk och land eller region (härlett ur anslutningen utan att
-          IP-adressen sparas), samt hur du kom till appen (hänvisande sida och eventuella
-          UTM-parametrar). Händelserna innehåller inte din e-postadress, dina foton eller texter du
-          skrivit.
+          till ett slumpmässigt id som sparas i din webbläsare (localStorage), ett sessions-id och,
+          när du är inloggad, ditt användar-id i appen. Vi sparar också enhetstyp, webbläsare,
+          operativsystem, språk och land eller region (härlett ur anslutningen utan att IP-adressen
+          sparas), samt hur du kom till appen (hänvisande sida och eventuella UTM-parametrar).
+          Händelserna innehåller inte din e-postadress, dina foton eller texter du skrivit.
         </li>
       </ul>
     ),
@@ -76,13 +76,13 @@ const sections: LegalSection[] = [
     heading: "Ändamål och rättslig grund",
     body: (
       <p>
-        Vi behandlar uppgifterna för att tillhandahålla tjänsten (skötselschema, identifiering och
-        diagnos av växter) och för att felsöka och förbättra den. Användningsstatistiken används för
-        att förstå hur appen används och förbättra den, inte för reklam.{" "}
-        <Todo>RÄTTSLIG GRUND PER ÄNDAMÅL – BEKRÄFTA</Todo>{" "}
+        Vi behandlar uppgifterna för att tillhandahålla tjänsten till dig (skötselschema,
+        identifiering och diagnos av växter) med stöd av avtalet med dig, och för att felsöka,
+        utveckla och förbättra den med stöd av vårt berättigade intresse. Användningsstatistiken
+        används för att förstå hur appen används och förbättra den, inte för reklam, med stöd av
+        vårt berättigade intresse.{" "}
         <Todo>
-          JURIST: BEDÖM OM ANVÄNDNINGSSTATISTIKEN KRÄVER SAMTYCKE (ANONYMT ID LAGRAS I WEBBLÄSAREN,
-          ePRIVACY-REGLERNA) ELLER KAN GRUNDAS PÅ BERÄTTIGAT INTRESSE, OCH OM ETT VAL I APPEN BEHÖVS
+          JURIST: BEDÖM OM ID:T SOM ANVÄNDNINGSSTATISTIKEN SPARAR I WEBBLÄSAREN KRÄVER SAMTYCKE
         </Todo>
       </p>
     ),
@@ -93,10 +93,7 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>Supabase (databas, inloggning och fillagring av foton), EU-region (Stockholm).</li>
-        <li>
-          Vercel (drift och leverans av webbappen). Serverfunktionerna körs i Stockholm.{" "}
-          <Todo>BEKRÄFTA ÖVERFÖRINGSMEKANISM FÖR VERCEL</Todo>
-        </li>
+        <li>Vercel (drift och leverans av webbappen). Serverfunktionerna körs i Stockholm.</li>
         <li>
           Google (Gemini API): foton du laddar upp (nedskalade, utan EXIF-metadata som plats) samt
           växtens namn och art, inomhus/utomhus och din egen beskrivning av symptom skickas dit när
@@ -113,13 +110,18 @@ const sections: LegalSection[] = [
           Isaly Analytics Hub (mottagning av användningsstatistiken ovan). Händelserna skickas via
           appens egen server, som lägger på appens nyckel, vidare till Isaly Analytics Hub.
         </li>
-        <li>
-          Överföring utanför EU/EES:{" "}
-          <Todo>
-            BESKRIV VAR AI-LEVERANTÖRERNA BEHANDLAR UPPGIFTERNA OCH VILKET SKYDD SOM GÄLLER
-          </Todo>
-        </li>
       </ul>
+    ),
+  },
+  {
+    id: "overforing",
+    heading: "Överföring utanför EU/EES",
+    body: (
+      <p>
+        Vercel och Google är amerikanska företag, så uppgifter kan behandlas utanför EU/EES.
+        Överföringen sker med stöd av EU-kommissionens beslut om adekvat skyddsnivå för USA (EU–US
+        Data Privacy Framework) eller EU-kommissionens standardavtalsklausuler.
+      </p>
     ),
   },
   {
@@ -139,12 +141,10 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Uppgifterna sparas så länge du har ett konto. Foton sparas tills du själv raderar dem eller
-        ditt konto raderas, och tas bort automatiskt efter 12 månaders inaktivitet.{" "}
+        dina uppgifter raderas.{" "}
         <Todo>
-          JURIST: BEKRÄFTA 12 MÅNADER OCH OM FÖRVARNING SKA SKICKAS; RETENTIONSTIDER FÖR
-          AI-RESULTAT, LOGGAR OCH FEEDBACK
-        </Todo>{" "}
-        <Todo>BESLUTA OCH INFÖR GALLRINGSTID FÖR ANVÄNDNINGSSTATISTIK (T.EX. 24 MÅNADER)</Todo>
+          BESLUTA HUR LÄNGE FEEDBACK, ANVÄNDNINGSSTATISTIK, LOGGAR OCH SÄKERHETSKOPIOR SPARAS
+        </Todo>
       </p>
     ),
   },
@@ -155,33 +155,27 @@ const sections: LegalSection[] = [
       <p>
         Du har rätt till tillgång, rättelse och, i den mån lagen tillåter, radering, begränsning och
         dataportabilitet. Kontakta <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. Vi svarar utan
-        onödigt dröjsmål och senast inom en månad.
+        onödigt dröjsmål och senast inom en månad. Du har också rätt att lämna klagomål till
+        Integritetsskyddsmyndigheten (IMY),{" "}
+        <a href="https://www.imy.se" target="_blank" rel="noopener noreferrer">
+          imy.se
+        </a>
+        .
       </p>
     ),
   },
   {
     id: "radering",
-    heading: "Radera ditt konto",
+    heading: "Radera dina uppgifter",
     body: (
       <p>
         Under <Link to="/installningar">Inställningar</Link> kan du själv radera alla dina uppgifter
         i {APP_NAME}: växter, skötsel, skördar, diagnoser, identifieringar och foton. Det går direkt
-        och kan inte ångras. Ditt Isaly-konto delas med andra Isaly-appar, så en app får inte radera
-        själva kontot; inloggningen finns kvar efter att du raderat uppgifterna här, tills du ber
-        oss ta bort den i alla appar. Mejlar du <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> i
-        stället raderar vi appens uppgifter inom 30 dagar. Vill du att hela ditt Isaly-konto tas
-        bort i alla appar, skriv det i mejlet; vi raderar då kontot och uppgifterna i samtliga appar
-        inom 30 dagar. Det du skickat som feedback och användningsstatistiken ligger i Isaly
-        Feedback Hub och Isaly Analytics Hub, separata tjänster, och tas inte bort när du raderar
-        dina uppgifter här.{" "}
-        <Todo>
-          JURIST: BEKRÄFTA OM FEEDBACK OCH ANVÄNDNINGSSTATISTIK FÅR BEHÅLLAS EFTER RADERING
-          (RÄTTSLIG GRUND, RADERINGSRÄTT, HUR LÄNGE)
-        </Todo>{" "}
-        <Todo>
-          JURIST: bekräfta fristen, hur länge uppgifter får finnas kvar i säkerhetskopior, och hur
-          Feedback Hub (separat tjänst) hanteras
-        </Todo>
+        och kan inte ångras. Ditt Isaly-konto delas med andra Isaly-appar, så inloggningen finns
+        kvar tills du ber oss ta bort den i alla appar. Mejlar du{" "}
+        <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> raderar vi appens uppgifter, eller hela kontot
+        och uppgifterna i samtliga appar om du ber om det, inom 30 dagar. Feedback och
+        användningsstatistik sparas separat och tas inte bort när du raderar dina uppgifter.
       </p>
     ),
   },
@@ -201,7 +195,7 @@ function PrivacyPage() {
   return (
     <LegalPage
       title="Integritetspolicy"
-      lastUpdated="2027-01-01"
+      lastUpdated="2027-01-02"
       intro={<p>Den här policyn beskriver hur {APP_NAME} behandlar personuppgifter.</p>}
       sections={sections}
     />

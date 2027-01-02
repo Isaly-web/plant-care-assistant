@@ -3,8 +3,9 @@ import { LegalPage, Todo, type LegalSection } from "@/components/legal/LegalPage
 import { APP_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/app-config";
 import { publicHead } from "@/lib/seo";
 
-// Structure only — the binding legal/business wording must come from Isaly.
-// Everything marked <Todo> is a placeholder, not a commitment.
+// The wording comes from LEGAL-TEXTS.md in Isaly-web/isaly-app-foundation, except the parts about
+// plants. Change a shared text there first, then here, with a new "last updated" date. The texts for
+// paid plans are left out: this app sells nothing. A <Todo> is a placeholder, not a commitment.
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
@@ -50,7 +51,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           {APP_NAME} är en betatjänst. Den tillhandahålls i befintligt skick och utan garantier för
-          att den är felfri, alltid tillgänglig eller lämpar sig för ett visst ändamål.
+          att tjänsten är felfri, alltid tillgänglig eller lämpar sig för ett visst ändamål.
         </p>
         <p>
           Isaly AB:s ansvar för skada är begränsat så långt lagen tillåter. Begränsningen gäller
@@ -97,11 +98,43 @@ const sections: LegalSection[] = [
   },
   {
     id: "pris",
-    heading: "Pris och betalning",
+    heading: "Pris under betaperioden",
     body: (
       <p>
-        Tjänsten är kostnadsfri under betaperioden.{" "}
-        <Todo>PRISMODELL OCH BETALVILLKOR EFTER BETAPERIODEN</Todo>
+        Tjänsten är kostnadsfri under betaperioden. Ingen betalning dras utan att du aktivt har
+        godkänt pris och betalvillkor.
+      </p>
+    ),
+  },
+  {
+    id: "andringar",
+    heading: "Ändringar av villkoren",
+    body: (
+      <p>
+        Vi kan ändra de här villkoren. Vid väsentliga ändringar meddelar vi dig via e-post eller i
+        tjänsten minst 30 dagar innan ändringen börjar gälla. Godkänner du inte ändringen kan du
+        sluta använda tjänsten och radera dina uppgifter innan den träder i kraft. Fortsätter du
+        använda tjänsten efter att ändringen har trätt i kraft gäller de nya villkoren. Mindre
+        ändringar som inte försämrar dina rättigheter, till exempel rättelser och förtydliganden,
+        kan gälla direkt.
+      </p>
+    ),
+  },
+  {
+    id: "tvister",
+    heading: "Tvister och tillämplig lag",
+    body: (
+      <p>
+        Svensk lag gäller för de här villkoren. Hör först av dig till oss på{" "}
+        <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> om du är missnöjd, så försöker vi lösa det. Är
+        du konsument och vi inte kommer överens kan du vända dig till Allmänna reklamationsnämnden
+        (ARN), Box 174, 101 23 Stockholm,{" "}
+        <a href="https://www.arn.se" target="_blank" rel="noopener noreferrer">
+          arn.se
+        </a>
+        . Isaly AB medverkar i nämndens prövning. Du har också alltid rätt att låta allmän domstol
+        pröva tvisten. Som konsument behåller du alltid det skydd som tvingande
+        konsumentlagstiftning ger dig.
       </p>
     ),
   },
@@ -115,22 +148,13 @@ const sections: LegalSection[] = [
       </p>
     ),
   },
-  {
-    id: "andringar",
-    heading: "Ändringar och uppsägning",
-    body: (
-      <p>
-        <Todo>VILLKOR FÖR ÄNDRINGAR AV VILLKOREN OCH AVSLUT AV KONTO</Todo>
-      </p>
-    ),
-  },
 ];
 
 function TermsPage() {
   return (
     <LegalPage
       title="Användarvillkor"
-      lastUpdated="2026-11-05"
+      lastUpdated="2027-01-02"
       intro={<p>Genom att använda {APP_NAME} godkänner du de här villkoren.</p>}
       sections={sections}
     />

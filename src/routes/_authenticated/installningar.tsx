@@ -4,7 +4,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyData } from "@/lib/account";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DELETE_CONFIRM_WORD, isDeleteConfirmed } from "@/lib/delete-confirmation";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,10 +41,18 @@ function SettingsPage() {
   const notificationsQuery = useNotificationsQuery();
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
+  // Closing the dialog clears the word. It stays open while the deletion runs.
+  function handleConfirmOpenChange(open: boolean) {
+    if (deleting) return;
+    setConfirmOpen(open);
+    if (!open) setConfirmText("");
+  }
+
   async function handleDelete() {
-    if (!user) return;
+    if (!user || deleting || !isDeleteConfirmed(confirmText)) return;
     setDeleting(true);
     try {
       await queryClient.cancelQueries();
@@ -127,7 +144,7 @@ function SettingsPage() {
           </Link>
           .
         </p>
-        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <Dialog open={confirmOpen} onOpenChange={handleConfirmOpenChange}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" disabled={deleting} className="text-red-700">
               Radera mina uppgifter
@@ -135,23 +152,53 @@ function SettingsPage() {
           </DialogTrigger>
           <DialogContent>
             <DialogTitle>Radera alla dina uppgifter?</DialogTitle>
-            <p className="text-sm text-[var(--color-ink-muted)]">
-              Alla dina växter, skördar, diagnoser och bilder raderas direkt och kan inte
-              återställas. Du loggas ut från den här enheten.
+            <DialogDescription>
+              Alla dina växter, skötseluppgifter, skördar, diagnoser, identifieringar och bilder
+              raderas direkt. Det går inte att ångra. Du loggas ut från den här enheten.
+            </DialogDescription>
+            <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
+              Ditt Isaly-konto, feedback du har skickat och användningsstatistik finns kvar.
             </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setConfirmOpen(false)}>
-                Avbryt
-              </Button>
-              <Button
-                size="sm"
-                className="bg-red-700 text-white"
-                disabled={deleting}
-                onClick={handleDelete}
-              >
-                {deleting ? "Raderar…" : "Radera allt"}
-              </Button>
-            </div>
+            <form
+              className="mt-4 space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleDelete();
+              }}
+            >
+              <div>
+                <Label htmlFor="delete-confirm">Skriv {DELETE_CONFIRM_WORD} för att bekräfta</Label>
+                <Input
+                  id="delete-confirm"
+                  value={confirmText}
+                  onChange={(e) => setConfirmText(e.target.value)}
+                  disabled={deleting}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={deleting}
+                  onClick={() => handleConfirmOpenChange(false)}
+                >
+                  Avbryt
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="bg-red-700 text-white"
+                  disabled={deleting || !isDeleteConfirmed(confirmText)}
+                >
+                  {deleting ? "Raderar…" : "Radera allt"}
+                </Button>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
       </Card>
