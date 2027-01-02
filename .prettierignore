@@ -8,3 +8,5 @@ bun.lock
 routeTree.gen.ts
 .vercel
 .nitro
+.claude/skills/impeccable
+.claude/agents/impeccable-*.md
