@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/layout/AppLayout";
 import { PlantCard } from "@/components/plants/PlantCard";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Spinner } from "@/components/ui/spinner";
+import { LoadGate } from "@/components/ui/load-gate";
+import { FrostAdviceNotice } from "@/components/plants/FrostAdviceNotice";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { usePlantBoard, type PlantBoardEntry } from "@/hooks/usePlantBoard";
 
@@ -42,7 +43,7 @@ const FILTERS: { key: FilterKey; label: string; predicate: (e: PlantBoardEntry) 
 ];
 
 function PlantsPage() {
-  const { entries, isLoading } = usePlantBoard();
+  const { entries, load } = usePlantBoard();
   const [filter, setFilter] = useState<FilterKey>("all");
 
   const active = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
@@ -52,7 +53,11 @@ function PlantsPage() {
     <div>
       <PageHeader
         title="Mina växter"
-        subtitle={`${entries.length} ${entries.length === 1 ? "växt" : "växter"}`}
+        subtitle={
+          load.isLoading || load.isFailed
+            ? undefined
+            : `${entries.length} ${entries.length === 1 ? "växt" : "växter"}`
+        }
       />
 
       <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterKey)} className="mb-5">
@@ -65,19 +70,18 @@ function PlantsPage() {
         </TabsList>
       </Tabs>
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Spinner />
-        </div>
-      ) : filtered.length === 0 ? (
-        <EmptyState emoji="🔍" title="Inga växter i denna kategori" />
-      ) : (
-        <div className="space-y-2">
-          {filtered.map((entry) => (
-            <PlantCard key={entry.plant.id} entry={entry} />
-          ))}
-        </div>
-      )}
+      <LoadGate load={load} what="dina växter och deras skötsel">
+        {entries.some((e) => e.frostAdviceMissing) && <FrostAdviceNotice />}
+        {filtered.length === 0 ? (
+          <EmptyState emoji="🔍" title="Inga växter i denna kategori" />
+        ) : (
+          <div className="space-y-2">
+            {filtered.map((entry) => (
+              <PlantCard key={entry.plant.id} entry={entry} />
+            ))}
+          </div>
+        )}
+      </LoadGate>
     </div>
   );
 }

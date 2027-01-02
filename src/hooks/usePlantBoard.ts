@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { usePlantsWithSpecies, useAllCareTasksQuery } from "./queries";
-import { useWeatherForPlants } from "./useWeatherForPlants";
+import { combineLoads, mergeLoads } from "@/lib/load-state";
+import { useWeatherForPlants, weatherLocationForPlant } from "./useWeatherForPlants";
 import { useRecommendedActions } from "./useRecommendedActions";
 import { overallStatus, nextUpSummary } from "@/services/ruleEngine";
 import { latestCompletedByType } from "@/services/careTaskService";
@@ -13,12 +14,16 @@ export interface PlantBoardEntry {
   status: UrgencyStatus;
   /** Only set when status is "ok" — a forward-looking, non-actionable hint. */
   nextUpSummary: string | null;
+  /** Needs frost advice, but today's weather could not be loaded. */
+  frostAdviceMissing: boolean;
 }
 
 export function usePlantBoard() {
-  const { data: plants, isLoading: plantsLoading } = usePlantsWithSpecies();
+  const { data: plants, load: plantsLoad } = usePlantsWithSpecies();
   const { weatherByLocation, isLoading: weatherLoading } = useWeatherForPlants(plants);
   const careTasksQuery = useAllCareTasksQuery();
+  // Required too: without care history every plant would look like it was never watered.
+  const careTasksLoad = combineLoads(careTasksQuery);
   const careTasks = useMemo(() => careTasksQuery.data ?? [], [careTasksQuery.data]);
   const actions = useRecommendedActions(plants, weatherByLocation, careTasks);
 
@@ -49,13 +54,19 @@ export function usePlantBoard() {
           status === "ok"
             ? nextUpSummary(plant, lastDone.watering ?? null, lastDone.fertilizing ?? null, today)
             : null,
+        frostAdviceMissing:
+          plant.indoorOutdoor === "outdoor" &&
+          plant.effectiveFrostSensitive &&
+          !weatherByLocation.has(weatherLocationForPlant(plant)),
       };
     });
-  }, [plants, actions, careTasks]);
+  }, [plants, actions, careTasks, weatherByLocation]);
 
+  const load = mergeLoads(plantsLoad, careTasksLoad);
   return {
     entries,
     actions,
-    isLoading: plantsLoading || weatherLoading || careTasksQuery.isLoading,
+    // Weather can delay the page for a moment but never fail it: the other advice works without it.
+    load: { ...load, isLoading: load.isLoading || (!load.isFailed && weatherLoading) },
   };
 }
